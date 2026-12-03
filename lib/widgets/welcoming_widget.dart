@@ -1,4 +1,5 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,8 +22,8 @@ class WelcomingWidget extends StatelessWidget {
       children: [
         // Image Container with a soft "glow" background
         Container(
-          height: 60.h,
-          width: 60.h,
+          height: 60.ah,
+          width: 60.ah,
           padding: EdgeInsets.all(8.w),
           decoration: BoxDecoration(
             color: AppPalette.mainColor.withValues(alpha: 0.1),

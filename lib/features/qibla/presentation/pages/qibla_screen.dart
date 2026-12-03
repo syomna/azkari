@@ -1,5 +1,6 @@
 import 'package:azkar_app/core/constants/app_constants.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/di/injection_container.dart';
 import 'package:azkar_app/features/qibla/presentation/providers/qibla_provider.dart';
 import 'package:azkar_app/features/qibla/presentation/widgets/qibla_body.dart';
@@ -73,7 +74,7 @@ class QiblaScreen extends StatelessWidget {
                 spacing: 10.h,
                 children: [
                   Icon(CupertinoIcons.compass,
-                      size: 56.h, color: Colors.grey.withValues(alpha: 0.6)),
+                      size: 56.ah, color: Colors.grey.withValues(alpha: 0.6)),
                   Text(
                     'البوصلة غير متوفرة على هذا الجهاز',
                     textAlign: TextAlign.center,
@@ -100,29 +101,30 @@ class QiblaScreen extends StatelessWidget {
     );
   }
 
-  SizedBox _button(
+  /// زرّ بلا ارتفاع مثبَّت. `SizedBox(height: 35.h)` كان يضغط الزرّ إلى ٢٠px
+  /// في الأفقي (نصف مقاسه العمودي) فتُسحق أيقونته داخل حشوة الزرّ الافتراضية،
+  /// وفي الهواتف الصغيرة كان يضغطه إلى ٣٥px دون ٤٠px التي يفرضها أسلوب الزرّ.
+  /// بلا قيدٍ يحكم الزرّ `minimumSize` (٤٠px) في كل الأوضاع فيبقى مضبوطاً.
+  Widget _button(
       {required BuildContext context,
       required VoidCallback onPressed,
       required String title,
       required IconData icon,
       Color? backgroundColor}) {
-    return SizedBox(
-      height: 35.h,
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          elevation: 0,
+    return ElevatedButton.icon(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: backgroundColor ?? Theme.of(context).primaryColor,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
         ),
-        icon: Icon(icon),
-        label: Text(
-          title,
-          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
-        ),
+        elevation: 0,
+      ),
+      icon: Icon(icon),
+      label: Text(
+        title,
+        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
       ),
     );
   }

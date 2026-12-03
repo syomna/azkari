@@ -1,5 +1,6 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
 import 'package:azkar_app/features/quran/presentation/utils/quran_audio_source.dart';
 import 'package:flutter/cupertino.dart';
@@ -159,8 +160,8 @@ class _AudioPlayerCardState extends State<AudioPlayerCard> {
         _refreshDownloadStatus();
       },
       child: Container(
-        width: 46.h,
-        height: 46.h,
+        width: 46.ah,
+        height: 46.ah,
         decoration: const BoxDecoration(
           color: AppPalette.mainColor,
           shape: BoxShape.circle,
@@ -180,7 +181,7 @@ class _AudioPlayerCardState extends State<AudioPlayerCard> {
                     ? Icons.pause_rounded
                     : Icons.play_arrow_rounded,
                 color: Colors.white,
-                size: 28.h,
+                size: 28.ah,
               ),
       ),
     );

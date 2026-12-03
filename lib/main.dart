@@ -1,4 +1,5 @@
 import 'package:azkar_app/core/constants/app_constants.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/core/providers/notification_provider.dart';
 import 'package:azkar_app/core/providers/theme_provider.dart';
 import 'package:azkar_app/core/services/notifications_service.dart';
@@ -151,7 +152,15 @@ void main() async {
     onTap: _handleNotificationTap,
   );
 
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Landscape is allowed: the layouts below adapt (scroll where needed and
+  // constrain their fixed art), so the app follows the sensor on both axes
+  // instead of pinning itself to portrait.
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
 
   // Configure the audio session before any audio playback. just_audio on iOS
   // requires an active AVAudioSession (playback category) or loading a local
@@ -162,8 +171,6 @@ void main() async {
   } catch (e) {
     debugPrint('Failed to configure audio session: $e');
   }
-
-
 
   runApp(
     MultiProvider(
@@ -316,7 +323,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           minTextAdapt: true,
           splitScreenMode: true,
           builder: (ctx, screenUtilChild) {
-            ScreenUtil.init(ctx);
+            // لا `ScreenUtil.init(ctx)` عرياً: النداء الافتراضي يُبطِل إعداد
+            // ScreenUtilInit (360×690 ومقياس نصّ مربوط بالعرض)، ويترك الوضع
+            // الأفقي يضاعف حجم الخط (844/360 = 2.34) على شاشة 390px فقط.
+            initAppScreenUtil(ctx);
             // مقياس التطبيق يضرب مقياس نظام التشغيل (تسهيلات الوصول) بدل أن
             // يستبدله: من يضبط خط الهاتف إلى 2.0 لا يُجبَر على 1.5، والمتوسط
             // المحسوب هنا يُقرأ من السياق فوق هذه MediaQuery فلا يتضاعف.

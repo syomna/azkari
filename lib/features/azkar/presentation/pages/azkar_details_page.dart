@@ -1,5 +1,6 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/confirm_dialog.dart';
 import 'package:azkar_app/features/azkar/domain/entities/zekr_entity.dart';
 import 'package:azkar_app/features/azkar/presentation/providers/azkar_provider.dart';
@@ -312,8 +313,8 @@ class _AzkarDetailsPageState extends State<AzkarDetailsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 84.h,
-              height: 84.h,
+              width: 84.ah,
+              height: 84.ah,
               decoration: BoxDecoration(
                 color: AppPalette.mainColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
@@ -321,7 +322,7 @@ class _AzkarDetailsPageState extends State<AzkarDetailsPage> {
               child: Icon(
                 Icons.check_circle_rounded,
                 color: AppPalette.mainColor,
-                size: 56.h,
+                size: 56.ah,
               ),
             ),
             SizedBox(height: 16.h),
@@ -385,7 +386,7 @@ class _AzkarDetailsPageState extends State<AzkarDetailsPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search_off_rounded, size: 60.h, color: Colors.grey),
+          Icon(Icons.search_off_rounded, size: 60.ah, color: Colors.grey),
           SizedBox(height: 10.h),
           Text(
             'غير موجود',

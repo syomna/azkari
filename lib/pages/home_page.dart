@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:azkar_app/core/constants/app_constants.dart';
 import 'package:azkar_app/core/enums/app_loading_status.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/features/azkar/presentation/pages/ad3ya_page.dart';
 import 'package:azkar_app/features/azkar/presentation/pages/all_azkar_page.dart';
 import 'package:azkar_app/features/azkar/presentation/providers/azkar_provider.dart';
@@ -140,9 +141,15 @@ class _HomePageState extends State<HomePage> {
                       GridView(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          // ٦ في صفٍّ واحد في الأفقي: بمقياس العرض صارت خلايا
+                          // الـ٣ أعمدة ٢٦٤×٢٢٠px على شاشة ٨٤٤ فكانت الشبكة
+                          // وحدها أعلى من الشاشة ("الشبكة كبيرة في الأفقي").
+                          // ٦×١ يبقي كل خلايا بمقاس خلاياها العمودية تقريباً.
+                          crossAxisCount: MediaQuery.orientationOf(context) ==
+                                  Orientation.landscape
+                              ? 6
+                              : 3,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,
                           childAspectRatio: 1.2,
@@ -234,7 +241,7 @@ class _HomePageState extends State<HomePage> {
             color: AppPalette.mainColor.withValues(alpha: 0.08),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 20.h, color: AppPalette.mainColor),
+          child: Icon(icon, size: 20.ah, color: AppPalette.mainColor),
         ),
       ),
     );

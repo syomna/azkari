@@ -21,8 +21,11 @@ class ZekrActionButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 30.w,
-        height: 30.w,
+        // `.sp` لا `.r`: في الأفقي يساوي `.r` مقياس الارتفاع فيصغُر الصندوق
+        // إلى ١٧px بينما أيقونته `.sp` تبلغ ١٩px فتفيض خارجه. `.sp` مقياس
+        // أقصر بُعد فيبقى الصندوق ٣٣px في الوضعين ويستوعب أيقونته.
+        width: 30.sp,
+        height: 30.sp,
         decoration: BoxDecoration(
           color: AppPalette.mainColor.withValues(alpha: isDark ? 0.08 : 0.06),
           borderRadius: BorderRadius.circular(9.r),

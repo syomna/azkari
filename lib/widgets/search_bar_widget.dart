@@ -1,4 +1,5 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,7 +22,10 @@ class SearchBarWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      height: 45.h, // Slightly taller for better touch targets
+      // `.ah` لا `.h`: الارتفاع المربوط بالارتفاع يهبط إلى ٢٥px في الأفقي
+      // (نصف مقاسه العمودي) فيبدو الشريط خيطًا — وهو بلاغ "الشريط ضيّق".
+      // المقياس المتكيف يبقيه ≈٤٨px في الوضعين.
+      height: 45.ah,
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius:
@@ -56,14 +60,14 @@ class SearchBarWidget extends StatelessWidget {
             prefixIcon: Icon(
               Icons.search_rounded,
               color: AppPalette.mainColor,
-              size: 20.h,
+              size: 20.ah,
             ),
             suffixIcon: searchController.text.isNotEmpty
                 ? IconButton(
                     icon: Icon(
                       Icons.cancel_rounded, // Softer circle icon
                       color: Colors.grey.withValues(alpha: 0.5),
-                      size: 20.h,
+                      size: 20.ah,
                     ),
                     onPressed: () {
                       searchController.clear();

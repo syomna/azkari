@@ -61,9 +61,11 @@ class _MesbahaWidgetState extends State<MesbahaWidget>
     return Column(
       children: [
         // LCD Screen
+        // الارتفاع والعرض بمقياس واحد (`.r`): بـ`220.w` يصبح العرض 432px
+        // في الوضع الأفقي مقابل ارتفاع 83px، فتتحول الشاشة إلى شريط ممدود.
         Container(
-          width: 220.w,
-          height: 110.h,
+          width: 220.r,
+          height: 110.r,
           decoration: BoxDecoration(
             color: AppPalette.mesbahInk,
             borderRadius: BorderRadius.circular(15.r),

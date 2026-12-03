@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:azkar_app/core/services/prayer_times_service.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
@@ -294,7 +295,7 @@ class _PrayerTimesCardState extends State<PrayerTimesCard> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_prayerIcons[key], size: 18.h, color: deepGreen),
+          Icon(_prayerIcons[key], size: 18.ah, color: deepGreen),
           SizedBox(height: 5.h),
           Text(
             _prayerLabels[key]!,
@@ -359,7 +360,7 @@ class _PrayerTimesCardState extends State<PrayerTimesCard> {
         children: [
           Icon(
             Icons.hourglass_top_rounded,
-            size: 18.h,
+            size: 18.ah,
             color: Colors.white.withValues(alpha: 0.9),
           ),
           SizedBox(width: 8.w),

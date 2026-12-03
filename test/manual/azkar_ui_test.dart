@@ -295,8 +295,14 @@ Widget _testApp({
 
 Future<void> _setSurface(WidgetTester tester, Size size) async {
   await tester.binding.setSurfaceSize(size);
+  // مزامنة إلزامية: `setSurfaceSize` وحدها تغيّر قياس التخطيط فقط وتترك
+  // `view.physicalSize` على 800×600 (الوضع الأفقي الافتراضي)، فيبقى MediaQuery
+  // يبلّغ اتجاهًا ومقاسًا لا يطابقان الشاشة فعليًا — وهما مصدر اتجاه الشبكة
+  // ومقياس ScreenUtil. على الجهاز يتحرّكان معًا، فنحرّكهما معًا هنا.
+  tester.view.physicalSize = size * tester.view.devicePixelRatio;
   addTearDown(() async {
     await tester.binding.setSurfaceSize(null);
+    tester.view.resetPhysicalSize();
   });
 }
 

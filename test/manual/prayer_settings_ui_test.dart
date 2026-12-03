@@ -687,7 +687,11 @@ void main() {
     final reschedulesBefore = fakeNotificationService.cancelCalls;
     await tester.enterText(find.byType(TextField), 'دبي');
     await _pumpChecked(tester);
-    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    // The picker's whole body (handle, title, search field and the city
+    // list) scrolls together as one CustomScrollView so a short sheet —
+    // e.g. landscape with the keyboard open — can never squash the header.
+    await tester.drag(
+        find.byType(CustomScrollView).last, const Offset(0, -300));
     await _pumpChecked(tester);
     final dubaiTile = find.widgetWithText(ListTile, 'دبي');
     expect(dubaiTile, findsOneWidget);

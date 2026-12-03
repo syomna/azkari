@@ -5,6 +5,7 @@ import 'package:azkar_app/core/providers/theme_provider.dart';
 import 'package:azkar_app/core/services/app_review_service.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/confirm_dialog.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
 import 'package:azkar_app/features/tasbeh/presentation/providers/tasbeh_provider.dart';
@@ -95,7 +96,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Row(
                     children: [
                       Icon(Icons.dark_mode_rounded,
-                          color: AppPalette.mainColor, size: 22.h),
+                          color: AppPalette.mainColor, size: 22.ah),
                       SizedBox(width: 15.w),
                       Expanded(
                         child: Text('مظهر التطبيق',
@@ -265,7 +266,7 @@ Widget _buildListTile(String title, IconData icon, VoidCallback onTap,
     {String? subtitle}) {
   return ListTile(
     tileColor: Colors.transparent,
-    leading: Icon(icon, color: AppPalette.mainColor, size: 22.h),
+    leading: Icon(icon, color: AppPalette.mainColor, size: 22.ah),
     title: Text(title,
         style: TextStyle(
             fontSize: _rowTitleFontSize, fontWeight: FontWeight.w500)),
@@ -292,7 +293,7 @@ Widget _buildFontSlider(ThemeProvider theme, BuildContext context) {
         Row(
           children: [
             Icon(Icons.text_fields_rounded,
-                color: AppPalette.mainColor, size: 22.h),
+                color: AppPalette.mainColor, size: 22.ah),
             SizedBox(width: 15.w),
             Text('حجم الخط',
                 style: TextStyle(

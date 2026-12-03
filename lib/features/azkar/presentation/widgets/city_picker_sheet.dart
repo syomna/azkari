@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:azkar_app/core/constants/app_cities.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
@@ -29,8 +31,11 @@ Future<CitySelection?> showCityPicker(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    // الارتفاع الفعلي يُحسب داخل الورقة (أسفل): القيد هنا يفتح المساحة
+    // القصوى على كامل الشاشة لتسمح للورقة بالنمو فوق لوحة المفاتيح، والورقة
+    // نفسها تعود إلى ٧٠٪ من الشاشة كلما غابت لوحة المفاتيح.
     constraints: BoxConstraints(
-      maxHeight: MediaQuery.of(context).size.height * 0.7,
+      maxHeight: MediaQuery.of(context).size.height,
       minHeight: 0,
     ),
     shape: RoundedRectangleBorder(
@@ -86,9 +91,18 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
     final items = _buildItems();
     final isAuto = widget.currentCity == null;
 
+    final media = MediaQuery.of(context);
+    final double keyboard = media.viewInsets.bottom;
+    // الورقة تأخذ ٧٠٪ من الشاشة في الوضع الطبيعي؛ وعند فتح لوحة المفاتيح
+    // (تستهلك نحو ٢٠٠px في الوضع الأفقي) تنمو فوقها حتى حافة الشاشة، وإلا
+    // انضغط رأس الورقة (المقبض + العنوان + الحقل ≈١٠٥px) إلى ما دون ارتفاعها
+    // وطفح العمود في لحظة الكتابة.
+    final double sheetHeight =
+        math.min(media.size.height * 0.7 + keyboard, media.size.height);
+
     return Container(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      height: sheetHeight,
+      padding: EdgeInsets.only(bottom: keyboard),
       decoration: BoxDecoration(
         color: isDark ? AppPalette.darkElevatedSurface : Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
@@ -100,52 +114,57 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
         color: Colors.transparent,
         child: Padding(
           padding: EdgeInsets.fromLTRB(20.w, 16.w, 20.w, 20.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
+          // رأس الورقة داخل منطقة التمرير مع القائمة: بقيود ارتفاع ضئيلة فوق
+          // لوحة المفاتيح يمرّر المحتوى بدل أن يُسقِط إطار ثابت ارتفاعه.
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'اختر المدينة',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w900,
+                        color: AppPalette.mainColor,
+                      ),
+                    ),
+                    SizedBox(height: 14.h),
+                    TextField(
+                      textAlign: TextAlign.right,
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث عن مدينة أو دولة...',
+                        prefixIcon: const Icon(Icons.search_rounded,
+                            color: AppPalette.mainColor),
+                        filled: true,
+                        fillColor: isDark ? Colors.black12 : Colors.grey[100],
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                  ],
                 ),
               ),
-              SizedBox(height: 16.h),
-              Text(
-                'اختر المدينة',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w900,
-                  color: AppPalette.mainColor,
-                ),
-              ),
-              SizedBox(height: 14.h),
-              TextField(
-                textAlign: TextAlign.right,
-                onChanged: (v) => setState(() => _query = v),
-                decoration: InputDecoration(
-                  hintText: 'ابحث عن مدينة أو دولة...',
-                  prefixIcon: const Icon(Icons.search_rounded,
-                      color: AppPalette.mainColor),
-                  filled: true,
-                  fillColor: isDark ? Colors.black12 : Colors.grey[100],
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
                     final item = items[index];
                     if (item is _AutoOption) {
                       return _buildTile(
@@ -171,6 +190,7 @@ class _CityPickerSheetState extends State<_CityPickerSheet> {
                           Navigator.of(context).pop(CitySelection.city(city)),
                     );
                   },
+                  childCount: items.length,
                 ),
               ),
             ],

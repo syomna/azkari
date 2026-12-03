@@ -1,5 +1,6 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -66,58 +67,62 @@ class _TimeAdjustmentSheetState extends State<TimeAdjustmentSheet> {
     // final period = _hour >= 12 ? 'م' : 'ص';
     final displayHour = _hour > 12 ? _hour - 12 : (_hour == 0 ? 12 : _hour);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 30.h),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('تعديل وقت صلاة ${widget.prayerName}',
-              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-          SizedBox(height: 25.h),
+    return SingleChildScrollView(
+      // الورقة تُقاس بكامل الشاشة؛ على شاشة أفقية قصيرة (٣٦٠–٣٩٠px) ومع تكبير
+      // الخط يبلغ محتوى العمود نحو ٣٧٠px، فكان يطفح بدل أن يمرّر.
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 30.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('تعديل وقت صلاة ${widget.prayerName}',
+                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+            SizedBox(height: 25.h),
 
-          // تعديل الساعات
-          _buildAdjuster(
-            'الساعة',
-            AppHelpers.getArabicNumber(displayHour).padLeft(2, '٠'),
-            onAdd: () => _updateTime(_hour + 1, _minute),
-            onRemove: () => _updateTime(_hour - 1, _minute),
-          ),
-
-          SizedBox(height: 20.h),
-
-          // تعديل الدقائق
-          _buildAdjuster(
-            'الدقيقة',
-            AppHelpers.getArabicNumber(_minute).padLeft(2, '٠'),
-            onAdd: () => _updateTime(_hour, _minute + 1),
-            onRemove: () => _updateTime(_hour, _minute - 1),
-          ),
-
-          SizedBox(height: 15.h),
-          _buildAmPmToggle(),
-
-          SizedBox(height: 30.h),
-          SizedBox(
-            width: double.infinity,
-            height: 50.h,
-            child: ElevatedButton(
-              onPressed: () {
-                widget.onChanged(TimeOfDay(hour: _hour, minute: _minute));
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppPalette.mainColor,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15.r)),
-              ),
-              child: Text('حفظ التعديل',
-                  style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold)),
+            // تعديل الساعات
+            _buildAdjuster(
+              'الساعة',
+              AppHelpers.getArabicNumber(displayHour).padLeft(2, '٠'),
+              onAdd: () => _updateTime(_hour + 1, _minute),
+              onRemove: () => _updateTime(_hour - 1, _minute),
             ),
-          ),
-        ],
+
+            SizedBox(height: 20.h),
+
+            // تعديل الدقائق
+            _buildAdjuster(
+              'الدقيقة',
+              AppHelpers.getArabicNumber(_minute).padLeft(2, '٠'),
+              onAdd: () => _updateTime(_hour, _minute + 1),
+              onRemove: () => _updateTime(_hour, _minute - 1),
+            ),
+
+            SizedBox(height: 15.h),
+            _buildAmPmToggle(),
+
+            SizedBox(height: 30.h),
+            SizedBox(
+              width: double.infinity,
+              height: 50.ah,
+              child: ElevatedButton(
+                onPressed: () {
+                  widget.onChanged(TimeOfDay(hour: _hour, minute: _minute));
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppPalette.mainColor,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15.r)),
+                ),
+                child: Text('حفظ التعديل',
+                    style: TextStyle(
+                        fontSize: 16.sp,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -186,7 +191,9 @@ class _TimeAdjustmentSheetState extends State<TimeAdjustmentSheet> {
             }
           },
           child: Ink(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+            // `.r` لا `.w`/`.h`: الحشو بـ`20.w` يتضاعف أفقياً في الوضع الأفقي
+            // بينما النص يصغر بمقياس النص، فيصبح الزر حبّة عريضة قصيرة.
+            padding: EdgeInsets.symmetric(horizontal: 20.r, vertical: 8.h),
             decoration: BoxDecoration(
               color: selected ? AppPalette.mainColor : Colors.grey.shade200,
               borderRadius: BorderRadius.circular(10.r),
@@ -211,7 +218,9 @@ class _TimeAdjustmentSheetState extends State<TimeAdjustmentSheet> {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Ink(
-          padding: EdgeInsets.all(10.w),
+          // `.r` بدل `.w`: الحشو بمقياس العرض يتضاعف في الوضع الأفقي فيصير
+          // الزر دائرة ٥٧px حول أيقونة ١٨px.
+          padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
             color: AppPalette.mainColor.withValues(alpha: 0.1),
             shape: BoxShape.circle,

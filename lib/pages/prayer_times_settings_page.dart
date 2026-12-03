@@ -3,6 +3,7 @@ import 'package:azkar_app/core/providers/notification_provider.dart';
 import 'package:azkar_app/core/services/prayer_times_service.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/confirm_dialog.dart';
 import 'package:azkar_app/features/azkar/presentation/providers/prayer_times_provider.dart';
 import 'package:azkar_app/widgets/prayer_time_tile.dart';
@@ -61,7 +62,7 @@ class PrayerTimesSettingsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.location_off_rounded,
-                      size: 48.h, color: Colors.grey.shade400),
+                      size: 48.ah, color: Colors.grey.shade400),
                   SizedBox(height: 12.h),
                   Text(
                     'لم يتم تحديد الموقع بعد',
@@ -98,7 +99,7 @@ class PrayerTimesSettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(Icons.info_outline_rounded,
-                        color: AppPalette.mainColor, size: 18.h),
+                        color: AppPalette.mainColor, size: 18.ah),
                     SizedBox(width: 10.w),
                     Expanded(
                       child: Text(

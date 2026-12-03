@@ -32,47 +32,60 @@ class TasbehPage extends StatelessWidget {
           )
         ],
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Spacer(),
-          const MesbahaWidget(), // Our new interactive widget
-          const Spacer(),
-
-          // Total Sessions Card
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: 40.w, vertical: 30.h),
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              color: AppPalette.mainColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Row(
+      // الشاشة لا تُثبّت مقاساتها: المقاسات كلها مربوطة بالارتفاع (`.h`) فيبقى
+      // المسبحة والبطاقة أطول من شريط أفقي قصير. بدل أن يطفح العمود، يأخذ
+      // LayoutBuilder ارتفاع الجسم ويضعه حداً أدنى للتمرير: تُوسَط المحتويات
+      // حين تتسع، وتتمرّر حين لا تتسع (خط كبير / شاشة أفقية قصيرة).
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(
-                  child: Text(
-                    'إجمالي التسبيحات:',
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                const MesbahaWidget(), // Our new interactive widget
+
+                // Total Sessions Card
+                Container(
+                  margin:
+                      EdgeInsets.symmetric(horizontal: 40.w, vertical: 30.h),
+                  // الحشو رأسي بـ`.h`: بـ`20.w` يصير 78px رأسياً في الوضع
+                  // الأفقي فيضاعف ارتفاع البطاقة دون داعٍ.
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: AppPalette.mainColor.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'إجمالي التسبيحات:',
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 16.sp, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      SizedBox(width: 15.w),
+                      Text(
+                        AppHelpers.getArabicNumber(savedCount),
+                        style: TextStyle(
+                            fontSize: 22.sp,
+                            fontWeight: FontWeight.w900,
+                            color: AppPalette.mainColor),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(width: 15.w),
-                Text(
-                  AppHelpers.getArabicNumber(savedCount),
-                  style: TextStyle(
-                      fontSize: 22.sp,
-                      fontWeight: FontWeight.w900,
-                      color: AppPalette.mainColor),
-                ),
+                SizedBox(height: 20.h),
               ],
             ),
           ),
-          SizedBox(height: 20.h),
-        ],
+        ),
       ),
     );
   }

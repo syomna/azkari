@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -201,7 +202,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
               onTap: _isLoading ? null : _sendEmail,
               child: Container(
                 width: double.infinity,
-                height: 55.h,
+                height: 55.ah,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15.r),
                   gradient: LinearGradient(

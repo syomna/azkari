@@ -1,5 +1,6 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -53,14 +54,17 @@ class PrayerTimeTile extends StatelessWidget {
       child: Row(
         children: [
           // Icon container
+          // `.sp` لا `.r`: في الأفقي يساوي `.r` مقياس الارتفاع فيصغُر الصندوق
+          // (٢٢px) مع أيقونته (١١px) — وهو بلاغ "الأيقونات صغيرة". `.sp` مقياس
+          // أقصر بُعد فيبقى الصندوق ٤٣px في الوضعين والأيقونة تسعه كما تصمَّم.
           Container(
-            width: 40.w,
-            height: 40.w,
+            width: 40.sp,
+            height: 40.sp,
             decoration: BoxDecoration(
               color: timeColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(icon, color: timeColor, size: 20.h),
+            child: Icon(icon, color: timeColor, size: 20.ah),
           ),
           SizedBox(width: 14.w),
 
@@ -117,7 +121,7 @@ class PrayerTimeTile extends StatelessWidget {
                 padding: EdgeInsets.zero,
               ),
               icon: Icon(Icons.refresh_rounded,
-                  size: 18.h,
+                  size: 18.ah,
                   color: isDark
                       ? AppPalette.darkMutedText
                       : AppPalette.lightMutedText),
@@ -128,7 +132,7 @@ class PrayerTimeTile extends StatelessWidget {
                 color: isDark
                     ? AppPalette.darkMutedText
                     : AppPalette.lightMutedText,
-                size: 20.h),
+                size: 20.ah),
           ],
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:azkar_app/core/providers/notification_provider.dart';
 import 'package:azkar_app/core/providers/theme_provider.dart';
 import 'package:azkar_app/core/services/prayer_times_service.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/features/azkar/domain/entities/zekr_entity.dart';
 import 'package:azkar_app/features/azkar/domain/repositories/azkar_repository.dart';
 import 'package:azkar_app/features/azkar/domain/usecases/delete_custom_azkar_usecase.dart';
@@ -365,7 +366,9 @@ Widget _app({
     minTextAdapt: true,
     splitScreenMode: true,
     builder: (context, _) {
-      ScreenUtil.init(context, designSize: const Size(430, 932));
+      // نفس منطق main.dart: مقياس العرض والنص على أقصر بُعد للشاشة حتى لا
+      // يختلف مقياس الفحص عمّا يعمل به التطبيق في الوضع الأفقي.
+      initAppScreenUtil(context, designSize: const Size(430, 932));
       return MultiProvider(
         providers: providers,
         child: MaterialApp(
@@ -603,6 +606,11 @@ void main() {
     '390x844': const Size(390, 844),
     '430x932': const Size(430, 932),
     '1000x1200': const Size(1000, 1200),
+    // وضعان أفقيان: 844x390 (آيفون كبير) و640x360 (آيفون صغير/هاتف قديم).
+    // الوضع الأفقي هو المقاس الذي تغيّرت فيه قيود الدوران، فالفحص فيه يكشف
+    // ما لا يظهر عمودياً: المحتوى الثابت الطويل يقارن بارتفاع 360–390 فقط.
+    '844x390': const Size(844, 390),
+    '640x360': const Size(640, 360),
   };
 
   // ScreenUtil مقياس عام للـ isolate، وثوابت home_page ثابتة تُحسب مرة واحدة،
@@ -675,15 +683,39 @@ void main() {
               textScale: textScale,
             ),
           );
+          // takeException() يُرجع أول استثناء ويمسحه، فلا يكفي لفحص شاشة قد
+          // يكون فيها أكثر من موضع ازدحام: نجمعها كلها في قائمة واحدة.
+          final List<String> problems = <String>[];
+          // شاشة البداية Stack لا استثناءً عند التراكب: الكتلة الوسطى (الشعار
+          // والعنوان) قد تصل إلى شريط التقدم أسفلها على شاشة أفقية قصيرة،
+          // فيُفحص التقاء المستطيلات صراحةً بدل انتظار خطأ لا يأتي.
+          if (entry.key == 'SplashPage') {
+            final Finder subtitle = find.text('A Z K A R I');
+            final Finder bar = find.byType(LinearProgressIndicator);
+            if (subtitle.evaluate().isNotEmpty && bar.evaluate().isNotEmpty) {
+              final Rect subtitleRect = tester.getRect(subtitle);
+              final Rect barRect = tester.getRect(bar);
+              final bool overlap = subtitleRect.bottom > barRect.top &&
+                  subtitleRect.right > barRect.left &&
+                  subtitleRect.left < barRect.right;
+              if (overlap) {
+                problems.add(_describe(
+                  Exception('splash center block overlaps the progress bar '
+                      '(subtitle bottom ${subtitleRect.bottom} > bar top ${barRect.top})'),
+                  entry.key,
+                  surface.key,
+                  textScale,
+                  '',
+                ));
+              }
+            }
+          }
           // SplashPage ينتظر 2.5 ثانية قبل الانتقال، فنفوّت ذلك بمضخة واحدة.
           if (entry.key == 'SplashPage') {
             await tester.pump(const Duration(milliseconds: 3000));
           }
           await _settle(tester);
           await _tapThrough(tester, entry.key);
-          // takeException() يُرجع أول استثناء ويمسحه، فلا يكفي لفحص شاشة قد
-          // يكون فيها أكثر من موضع ازدحام: نجمعها كلها في قائمة واحدة.
-          final List<String> problems = <String>[];
           while (true) {
             final Object? thrown = tester.takeException();
             if (thrown == null) break;

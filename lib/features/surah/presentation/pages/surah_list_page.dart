@@ -1,5 +1,6 @@
 import 'package:azkar_app/core/constants/app_constants.dart';
 import 'package:azkar_app/core/enums/app_loading_status.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/features/surah/domain/entities/surah_entity.dart';
 import 'package:azkar_app/features/surah/presentation/providers/surah_provider.dart';
 import 'package:azkar_app/features/surah/presentation/widgets/surah_item.dart';
@@ -111,7 +112,7 @@ class _SurahListPageState extends State<SurahListPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.search_off_rounded,
-              size: 50.h, color: Colors.grey.withValues(alpha: 0.5)),
+              size: 50.ah, color: Colors.grey.withValues(alpha: 0.5)),
           SizedBox(height: 12.h),
           Text(
             'لم يتم العثور على السورة',
@@ -132,7 +133,7 @@ class _SurahListPageState extends State<SurahListPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.error_outline_rounded,
-              size: 50.h, color: Colors.grey.withValues(alpha: 0.5)),
+              size: 50.ah, color: Colors.grey.withValues(alpha: 0.5)),
           SizedBox(height: 12.h),
           Text(
             message ?? 'حدث خطأ في تحميل السور',

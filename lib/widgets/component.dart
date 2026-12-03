@@ -1,4 +1,5 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
+import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -53,7 +54,7 @@ class Component extends StatelessWidget {
                     color: AppPalette.mainColor.withValues(alpha: 0.05),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 22.h, color: AppPalette.mainColor),
+                  child: Icon(icon, size: 22.ah, color: AppPalette.mainColor),
                 ),
                 SizedBox(height: 10.h),
                 Flexible(
