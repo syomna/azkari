@@ -31,6 +31,7 @@ import 'package:azkar_app/features/quran/domain/usecases/save_quran_bookmark_use
 import 'package:azkar_app/features/quran/domain/usecases/save_quran_page_number_usecase.dart';
 import 'package:azkar_app/features/quran/presentation/pages/quran_details_page.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
+import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/surah/domain/usecases/get_surah_usecase.dart';
 import 'package:azkar_app/features/surah/presentation/providers/surah_provider.dart';
 import 'package:azkar_app/features/tasbeh/presentation/providers/tasbeh_provider.dart';
@@ -177,6 +178,10 @@ void main() async {
       providers: [
         ChangeNotifierProvider(
             create: (_) => ThemeProvider(
+                  prefs: di.sl<SharedPreferences>(),
+                )),
+        ChangeNotifierProvider(
+            create: (_) => QuranReadingPreferences(
                   prefs: di.sl<SharedPreferences>(),
                 )),
         ChangeNotifierProvider(

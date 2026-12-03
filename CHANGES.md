@@ -1037,3 +1037,29 @@ selected city's UTC offset.
 - `flutter analyze` نظيف؛ `flutter test` ‏255 ناجح و4 فاشلة **كانت فاشلة
   قبل هذا التغيير** (Tokyo timezone + ثلاثة جدولة مواقيت)؛ الفحص الشامل
   22/22؛ `azkar_ui_test.dart` 30/30 بعد إصلاح الحامل.
+
+## 66. المصحف — وضع القراءة البسيط: المرحلة 0+1 (provider واختباراته)
+
+### 66.1 المرحلة 0: `QuranReadingPreferences`
+- ملف جديد `lib/features/quran/presentation/providers/quran_reading_preferences.dart`:
+  - `enum QuranReadingMode { traditional, simple }`.
+  - `ChangeNotifier` بمفاتيح مملوكة له (بنمط `ThemeProvider`):
+    `quran_reading_mode_key` و`quran_font_size_key` — **ليس** في `QuranProvider`
+    (فصل الاهتمامات D3؛ `QuranProvider` لم تُمسّ).
+  - حجم خطّ الآيات: مطلق `sp` 14–36، افتراضي 22، خطوة 2
+    (`minFontSize`/`maxFontSize`/`defaultFontSize`/`fontSizeStep`).
+  - `setMode`/`toggleMode`/`setFontSize`/`increaseFontSize`/`decreaseFontSize`،
+    كل التعديلات تُقصّ على النطاق وتحفظ في `SharedPreferences` وتخطر
+    المستمعين فقط عند تغيير فعلي (مطابق لسلوك `ThemeProvider`).
+  - مقياس النصّ العام (0.8–1.5) يُضرب فوق حجم هنا — مستقلّان (D4).
+- التسجيل في `main.dart` MultiProvider بعد `ThemeProvider` بـ
+  `di.sl<SharedPreferences>()`، واستيراد جديد بعد `quran_provider.dart`.
+
+### 66.2 المرحلة 1: اختبارات
+- `test/features/quran/presentation/providers/quran_reading_preferences_test.dart`
+  ‏15 اختبار: الافتراضي (traditional/22)، الاستعادة من التخزين، القيمة
+  المجهولة = التقليدي، تبديل وحفظ وتبديل عكسي، عدم إشعار عند لا-تغيير،
+  القصّ 14/36 من القيمة المخزّنة ومن زرّي A±، الخطوة 2، الحفظ والاستعادة.
+
+### 66.3 الفحص
+- `flutter analyze` نظيف؛ اختبارات provider الجديدة 15/15.
