@@ -10,6 +10,7 @@ import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/features/azkar/presentation/providers/prayer_times_provider.dart';
 import 'package:azkar_app/features/azkar/presentation/widgets/city_dropdown_button.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
+import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/tasbeh/presentation/providers/tasbeh_provider.dart';
 import 'package:azkar_app/pages/contact_us_page.dart';
 import 'package:azkar_app/pages/notifications_screen.dart';
@@ -717,9 +718,12 @@ void main() {
     final themeProvider = ThemeProvider(prefs: preferences);
     final tasbehProvider = TasbehProvider(sharedPreferences: preferences);
     final quranProvider = _FakeQuranProvider();
+    // SettingsPage تعرض dropdown وضع قراءة المصحف، فيلزمها المزوّد.
+    final readingPrefs = QuranReadingPreferences(prefs: preferences);
     addTearDown(themeProvider.dispose);
     addTearDown(tasbehProvider.dispose);
     addTearDown(quranProvider.dispose);
+    addTearDown(readingPrefs.dispose);
 
     await _pumpApp(
       tester,
@@ -731,6 +735,8 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
         ChangeNotifierProvider<TasbehProvider>.value(value: tasbehProvider),
         ChangeNotifierProvider<QuranProvider>.value(value: quranProvider),
+        ChangeNotifierProvider<QuranReadingPreferences>.value(
+            value: readingPrefs),
       ],
     );
 
@@ -772,9 +778,12 @@ void main() {
     final themeProvider = ThemeProvider(prefs: preferences);
     final tasbehProvider = TasbehProvider(sharedPreferences: preferences);
     final quranProvider = _FakeQuranProvider();
+    // SettingsPage تعرض dropdown وضع قراءة المصحف، فيلزمها المزوّد.
+    final readingPrefs = QuranReadingPreferences(prefs: preferences);
     addTearDown(themeProvider.dispose);
     addTearDown(tasbehProvider.dispose);
     addTearDown(quranProvider.dispose);
+    addTearDown(readingPrefs.dispose);
 
     await _pumpApp(
       tester,
@@ -784,6 +793,8 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
         ChangeNotifierProvider<TasbehProvider>.value(value: tasbehProvider),
         ChangeNotifierProvider<QuranProvider>.value(value: quranProvider),
+        ChangeNotifierProvider<QuranReadingPreferences>.value(
+            value: readingPrefs),
       ],
     );
     await _pumpChecked(tester);
@@ -846,9 +857,12 @@ void main() {
     final themeProvider = ThemeProvider(prefs: preferences);
     final tasbehProvider = TasbehProvider(sharedPreferences: preferences);
     final quranProvider = _FakeQuranProvider();
+    // SettingsPage تعرض dropdown وضع قراءة المصحف، فيلزمها المزوّد.
+    final readingPrefs = QuranReadingPreferences(prefs: preferences);
     addTearDown(themeProvider.dispose);
     addTearDown(tasbehProvider.dispose);
     addTearDown(quranProvider.dispose);
+    addTearDown(readingPrefs.dispose);
 
     await _pumpApp(
       tester,
@@ -860,6 +874,8 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
         ChangeNotifierProvider<TasbehProvider>.value(value: tasbehProvider),
         ChangeNotifierProvider<QuranProvider>.value(value: quranProvider),
+        ChangeNotifierProvider<QuranReadingPreferences>.value(
+            value: readingPrefs),
       ],
     );
 

@@ -1063,3 +1063,56 @@ selected city's UTC offset.
 
 ### 66.3 الفحص
 - `flutter analyze` نظيف؛ اختبارات provider الجديدة 15/15.
+
+## 67. المصحف — وضع القراءة البسيط: المراحل 2–5 (العرض والتبديل والاختبارات)
+
+### 67.1 المرحلة 2: شجرة العرض البسيط
+- ملف جديد `lib/features/quran/presentation/widgets/quran_simple_page_view.dart`
+  (`QuranSimplePageView`): نفس الـ604 صفحة ونفس `PageController` و`onPageChanged`
+  (1..604) كالوضع التقليدي (D1)، لكن بنصّ الآيات فقط — بلا `FittedBox`
+  ولا زخرفة صفوف ولا صور خلفية — هوامش أوسع (18.w/12.h) وتمرير عمودي
+  داخلي عند تجاوز النصّ ارتفاع الشاشة.
+  - النصّ من `getVerse()`→`aya_text` كما هو دون أي تعديل (D2)، خطّ Amiri،
+    حجم مطلق من `QuranReadingPreferences.fontSize` (لا `.sp`) فيضرب مقياس
+    النظام العام فوقه تلقائياً (D4).
+  - رأس سورة عند `start==1` + بسملة نصّية عدا الفاتحة (آيتها الأولى هي
+    البسملة) والتوبة (لا بسملة لها).
+  - ضغط مطوّل على الآية يفتح التفسير بنفس سلوك الوضع التقليدي، والآية
+    المفتوحة مظلَّلة بنفس لون التظليل (0.4).
+- `quran_details_page.dart`: `Consumer<QuranReadingPreferences>` يفرّع بين
+  الوضعين؛ الصفحة تسمع تفضيل القراءة يدوياً (`addListener` في initState
+  وإزالة في dispose) لالتقاط تبديل الوضع وحده.
+- **المصيدة §3 (تمت):** تبديل الوضع يُسقط الـPageView كلياً فيُعاد بناء
+  موضعه من `initialPage` (صفحة الفتح لا الحالية) — الحل: `jumpToPage`
+  في `addPostFrameCallback` بعد الإطار، محميًّا بـ`hasClients` و
+  `hasContentDimensions`.
+
+### 67.2 المرحلة 3: الشريط السفلي
+- `_buildBottomBar`: مؤشر الصفحة في الوسط (Stack حتى يبقى مركزيّاً)،
+  ومفتاح تبديل الوضع (أيقونة `doc_richtext`/`doc_plaintext`) على الطرف،
+  وأزرار **A−/A+** بجانبه.
+- الأزرار تظهر **في الوضع البسيط وحده**: الوضع التقليدي يملأ السطر
+  بحجمه الثابت داخل `FittedBox` فلا تغيّر أزرار الحجم شيئاً فيه — إظهارها
+  هناك كان زراً لا أثر له. تُعطَّل عند الحدّين 14/36.
+
+### 67.3 المرحلة 4: dropdown الإعدادات
+- `settings_page.dart`: صف «وضع قراءة المصحف» بخياري «تقليدي»/«بسيط»
+  داخل قسم «المظهر العام»، بنفس نمط dropdown المظهر حرفياً (D5).
+
+### 67.4 المرحلة 5: الاختبارات
+- جديد `test/features/quran/presentation/pages/quran_simple_mode_test.dart`
+  (3 اختبارات): عرض بسيط بلا FittedBox مع نصّ الآيات ورأس السورة؛
+  **حفظ الصفحة الفعلي عند التبديل** (يتحقق من `controller.page` لا من
+  الشريط وحده لأنه قد يبقى قديماً)؛ A+/A− يغيّران حجم الآيات حيّاً
+  (22→24→26→24).
+- `test/helpers/quran_test_doubles.dart`: `_MSavePage`/`_MSaveSurah`
+  تعيدان `Future<void>` مكتملاً بدل `null` من `Mock.noSuchMethod` — كان
+  أي تنقّل في القراءة ينهار بـ`Null is not a subtype of Future<void>`.
+- أُضيف `QuranReadingPreferences` إلى الأحامل التي تضخّ الصفحات المائلة
+  لجديدته: `app_sweep_test`، اختبارا القارئ (bookmark/tafseer)، وثلاثة
+  اختبارات تضخّ `SettingsPage` في `prayer_settings_ui_test` (كان
+  `Consumer` الجديد يرمي ProviderNotFound هناك).
+
+### 67.5 الفحص
+- `flutter analyze` نظيف؛ `flutter test` ‏273 ناجح و4 فاشلة **كانت فاشلة
+  قبل هذا التغيير** (Tokyo timezone + ثلاثة جدولة مواقيت).

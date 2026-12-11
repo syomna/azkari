@@ -50,11 +50,20 @@ class FakeSurahAudio extends GetSurahAudioUseCase {
 
 class _MGetPage extends Mock implements GetSavedQuranPageNumberUsecase {}
 
-class _MSavePage extends Mock implements SaveQuranPageNumberUsecase {}
+// `Mock.noSuchMethod` يعيد null، و`call` هنا تُعيد Future<void> — فينهار
+// `_onPageChanged` (حفظ الصفحة/السورة) بمجرد التنقّل في اختبار. نعيد
+// مستقبلاً مكتملاً بدل ذلك.
+class _MSavePage extends Mock implements SaveQuranPageNumberUsecase {
+  @override
+  Future<void> call(int pageNumber) async {}
+}
 
 class _MGetSurah extends Mock implements GetLatestQuranSurahNumberUseCase {}
 
-class _MSaveSurah extends Mock implements SaveLatestQuranSurahNumberUseCase {}
+class _MSaveSurah extends Mock implements SaveLatestQuranSurahNumberUseCase {
+  @override
+  Future<void> call(int surahNumber) async {}
+}
 
 class _MClearAll extends Mock implements ClearAllSavedQuranValuesUseCase {}
 

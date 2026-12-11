@@ -36,6 +36,7 @@ import 'package:azkar_app/features/qibla/presentation/providers/qibla_provider.d
 import 'package:azkar_app/features/quran/data/services/tafseer_service.dart';
 import 'package:azkar_app/features/quran/presentation/pages/quran_details_page.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
+import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/quran_list.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/tafseer_sheet.dart';
 import 'package:azkar_app/features/surah/domain/entities/surah_entity.dart';
@@ -331,6 +332,7 @@ Future<_Env> _providers() async {
   final tasbeh = TasbehProvider(sharedPreferences: preferences);
   final theme = ThemeProvider(prefs: preferences);
   final quran = buildTestQuranProvider();
+  final readingPrefs = QuranReadingPreferences(prefs: preferences);
   final notifications = _FakeNotificationProvider();
   return _Env([
     ChangeNotifierProvider<AzkarProvider>.value(value: azkar),
@@ -341,6 +343,7 @@ Future<_Env> _providers() async {
     ChangeNotifierProvider<ThemeProvider>.value(value: theme),
     ChangeNotifierProvider<TasbehProvider>.value(value: tasbeh),
     ChangeNotifierProvider<QuranProvider>.value(value: quran),
+    ChangeNotifierProvider<QuranReadingPreferences>.value(value: readingPrefs),
     ChangeNotifierProvider<NotificationProvider>.value(value: notifications),
   ], [
     azkar,
@@ -351,6 +354,7 @@ Future<_Env> _providers() async {
     theme,
     tasbeh,
     quran,
+    readingPrefs,
     notifications,
   ]);
 }

@@ -8,6 +8,7 @@ import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/confirm_dialog.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
+import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/tasbeh/presentation/providers/tasbeh_provider.dart';
 import 'package:azkar_app/features/widget_guide/presentation/widget_guide_page.dart';
 import 'package:azkar_app/pages/contact_us_page.dart';
@@ -127,6 +128,46 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _divider(),
                 _buildFontSlider(theme, context),
+                _divider(),
+                // وضع قراءة المصحف: نفس نمط dropdown المظهر (D5) — يُبدَل
+                // فوراً في القارئ المفتوح لأن التفضيل provider مستقل تسمعه
+                // الصفحة.
+                Consumer<QuranReadingPreferences>(
+                  builder: (context, prefs, _) => Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 12.h),
+                    child: Row(
+                      children: [
+                        Icon(Icons.menu_book_rounded,
+                            color: AppPalette.mainColor, size: 22.ah),
+                        SizedBox(width: 15.w),
+                        Expanded(
+                          child: Text('وضع قراءة المصحف',
+                              style: TextStyle(
+                                  fontSize: _rowTitleFontSize,
+                                  fontWeight: FontWeight.w500)),
+                        ),
+                        DropdownButton<QuranReadingMode>(
+                          value: prefs.mode,
+                          underline: const SizedBox.shrink(),
+                          borderRadius: BorderRadius.circular(14.r),
+                          icon: const Icon(Icons.arrow_drop_down_rounded,
+                              color: AppPalette.mainColor),
+                          items: const [
+                            DropdownMenuItem(
+                                value: QuranReadingMode.traditional,
+                                child: Text('تقليدي')),
+                            DropdownMenuItem(
+                                value: QuranReadingMode.simple,
+                                child: Text('بسيط')),
+                          ],
+                          onChanged: (mode) {
+                            if (mode != null) prefs.setMode(mode);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ]),
             ),
             SizedBox(height: 25.h),

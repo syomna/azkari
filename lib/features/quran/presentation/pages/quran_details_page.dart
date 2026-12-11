@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
+import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/audio_player_card.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/quran_list.dart';
+import 'package:azkar_app/features/quran/presentation/widgets/quran_simple_page_view.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/tafseer_sheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +42,12 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
   bool _isAudioVisible = false;
   late QuranProvider _provider;
 
+  // تفضيلات القراءة (وضع بسيط/تقليدي + حجم الخط). نسمعها يدوياً لالتقاط
+  // تبديل الوضع وحده: الـPageView يتبدّل كلياً عند التبديل فيُعاد بناء
+  // موضعه من initialPage (صفحة الفتح)، فنعيد القفز لصفحتنا الحالية.
+  late QuranReadingPreferences _readingPrefs;
+  QuranReadingMode _lastReadingMode = QuranReadingMode.traditional;
+
   // الآية المختارة: تُمتلئ بالضغط المطوّل عليها، ويُظلَّل معناها في المصحف
   // طوال فترة فتح تفسيرها حتى يتضح أي آية يشير إليه النص المعروض.
   int? _selectedAyahSurah;
@@ -72,7 +80,25 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
 
     _currentIndex = savedPage - 1;
     _pageController = PageController(initialPage: _currentIndex);
+    _readingPrefs = Provider.of<QuranReadingPreferences>(context, listen: false);
+    _lastReadingMode = _readingPrefs.mode;
+    _readingPrefs.addListener(_onReadingPrefsChanged);
     _maybeShowTafseerHint();
+  }
+
+  // تبديل الوضع أثناء القراءة يُسقط الـPageView كلياً (نوع الودجت يتبدّل)
+  // فيُعاد بناء موضعه من `initialPage` أي من صفحة الفتح لا الحالية — نقفز
+  // لصفحتنا الحالية بعد اكتمال الإطار، ونتوقّف إن لم يكن هناك موضع مرفق
+  // (المصيدة §3 من خطة الوضع البسيط).
+  void _onReadingPrefsChanged() {
+    if (_readingPrefs.mode == _lastReadingMode) return;
+    _lastReadingMode = _readingPrefs.mode;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final ScrollPosition position = _pageController.position;
+      if (!position.hasContentDimensions) return;
+      _pageController.jumpToPage(_currentIndex);
+    });
   }
 
   // التلميح لا يُعرض إلا مرة واحدة أبداً، ثم يُحفظ في الإعدادات.
@@ -111,6 +137,7 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
   @override
   void dispose() {
     _tafseerHintTimer?.cancel();
+    _readingPrefs.removeListener(_onReadingPrefsChanged);
     // Stop any playing surah audio before leaving the reader
     _provider.resetAudio();
     _pageController.dispose();
@@ -130,17 +157,33 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
         children: [
           // مشغل الصوت يطفو فوق الصفحة كـ overlay ولا يزاحم نص المصحف:
           // لا يتم حجز مساحة أسفل الصفحة عند ظهوره.
-          quran.QuranPageView(
-            pageController: _pageController,
-            onPageChanged: _onPageChanged,
-            highlights: _highlightedVerses,
-            highlightBorderRadius: BorderRadius.circular(6.r),
-            onLongPressStart: (surah, verse, details) {
-              HapticFeedback.mediumImpact();
-              _openTafseer(surah, verse);
+          Consumer<QuranReadingPreferences>(
+            builder: (context, readingPrefs, child) {
+              if (readingPrefs.isSimple) {
+                return QuranSimplePageView(
+                  pageController: _pageController,
+                  fontSize: readingPrefs.fontSize.toDouble(),
+                  onPageChanged: _onPageChanged,
+                  onLongPressAyah: (surah, verse) =>
+                      _openTafseer(surah, verse),
+                  highlightedSurah: _selectedAyahSurah,
+                  highlightedVerse: _selectedAyahVerse,
+                  pageBackgroundColor: theme.scaffoldBackgroundColor,
+                );
+              }
+              return quran.QuranPageView(
+                pageController: _pageController,
+                onPageChanged: _onPageChanged,
+                highlights: _highlightedVerses,
+                highlightBorderRadius: BorderRadius.circular(6.r),
+                onLongPressStart: (surah, verse, details) {
+                  HapticFeedback.mediumImpact();
+                  _openTafseer(surah, verse);
+                },
+                ayahStyle: const TextStyle(fontSize: 23.55),
+                pageBackgroundColor: theme.scaffoldBackgroundColor,
+              );
             },
-            ayahStyle: const TextStyle(fontSize: 23.55),
-            pageBackgroundColor: theme.scaffoldBackgroundColor,
           ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
@@ -365,8 +408,10 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
   }
 
   Widget _buildBottomBar(ThemeData theme) {
-    // شريط سفلي ضئيل: مؤشر الصفحة فقط. التقليب يتم بالتمرير الأفقي والتسور
-    // من قائمة السور في الـ AppBar.
+    // شريط سفلي: مؤشر الصفحة في الوسط، ومفتاح تبديل الوضع على الطرف،
+    // وأزرار حجم الخط في الوضع البسيط وحده (الوضع التقليدي يملأ السطر
+    // بحجمه الثابت فلا تغيّر الأزرار شيئاً فيه). التقليب يتم بالتمرير
+    // الأفقي والتسور من قائمة السور في الـ AppBar.
     return Container(
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
@@ -379,7 +424,92 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
         child: SizedBox(
           height: 44.h,
           width: double.infinity,
-          child: Center(child: _buildPagePill(theme)),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Center(child: _buildPagePill(theme)),
+              PositionedDirectional(
+                start: 4.w,
+                child: Consumer<QuranReadingPreferences>(
+                  builder: (context, prefs, child) {
+                    if (!prefs.isSimple) return const SizedBox.shrink();
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _fontSizeButton(
+                          label: 'A−',
+                          tooltip: 'تصغير خط المصحف',
+                          enabled: prefs.fontSize >
+                              QuranReadingPreferences.minFontSize,
+                          onPressed: prefs.decreaseFontSize,
+                        ),
+                        _fontSizeButton(
+                          label: 'A+',
+                          tooltip: 'تكبير خط المصحف',
+                          enabled: prefs.fontSize <
+                              QuranReadingPreferences.maxFontSize,
+                          onPressed: prefs.increaseFontSize,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              PositionedDirectional(
+                end: 4.w,
+                child: Consumer<QuranReadingPreferences>(
+                  builder: (context, prefs, child) => IconButton(
+                    tooltip: prefs.isSimple
+                        ? 'العودة إلى الوضع التقليدي'
+                        : 'تبديل إلى الوضع البسيط',
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints:
+                        const BoxConstraints(minWidth: 36, minHeight: 36),
+                    icon: Icon(
+                      prefs.isSimple
+                          ? CupertinoIcons.doc_plaintext
+                          : CupertinoIcons.doc_richtext,
+                      color: prefs.isSimple ? AppPalette.mainColor : null,
+                    ),
+                    onPressed: prefs.toggleMode,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// زرّ حجم خطّ في الشريط السفلي (A−/A+)؛ يُعطَّل عند حدّي 14/36.
+  Widget _fontSizeButton({
+    required String label,
+    required String tooltip,
+    required bool enabled,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: 42.w,
+      height: 44.h,
+      child: TextButton(
+        onPressed: enabled ? onPressed : null,
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: AppPalette.mainColor,
+        ),
+        child: Tooltip(
+          message: tooltip,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13.sp,
+            ),
+          ),
         ),
       ),
     );
