@@ -95,6 +95,9 @@ void main() {
     // Font size buttons appear in simple mode only.
     expect(find.text('A+'), findsOneWidget);
     expect(find.text('A−'), findsOneWidget);
+    // The bottom bar switch names both modes.
+    expect(find.text('تقليدي'), findsOneWidget);
+    expect(find.text('بسيط'), findsOneWidget);
   });
 
   testWidgets('switching modes keeps the reader on the same page',
@@ -108,7 +111,7 @@ void main() {
     expect(pageView.controller!.page, 1.0);
     expect(find.text(_pillFor(2)), findsOneWidget);
 
-    await tester.tap(find.byTooltip('تبديل إلى الوضع البسيط'));
+    await tester.tap(find.text('بسيط'));
     await tester.pumpAndSettle();
 
     // Plan section 3 trap: a mode swap rebuilds the PageView from
@@ -123,6 +126,15 @@ void main() {
     expect(find.text('A+'), findsOneWidget);
     expect(find.textContaining('البقرة'), findsWidgets);
     expect(find.textContaining('\uFAD8\uFAD7\uFAD6\uFAD9'), findsOneWidget);
+
+    // The switch takes us back too, and the reader still sits on page 2.
+    await tester.tap(find.text('تقليدي'));
+    await tester.pumpAndSettle();
+    expect(pageView.controller!.page, 1.0);
+    expect(find.text(_pillFor(2)), findsOneWidget);
+    expect(find.byType(quran.QuranPageView), findsOneWidget);
+    expect(find.byType(QuranSimplePageView), findsNothing);
+    expect(find.text('A+'), findsNothing);
   });
 
   testWidgets('A+ and A− adjust the ayah font size live in simple mode',

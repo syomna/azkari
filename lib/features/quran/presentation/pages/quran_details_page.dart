@@ -6,6 +6,7 @@ import 'package:azkar_app/features/quran/presentation/providers/quran_provider.d
 import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/audio_player_card.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/quran_list.dart';
+import 'package:azkar_app/features/quran/presentation/widgets/quran_mode_switch.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/quran_simple_page_view.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/tafseer_sheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -460,21 +461,9 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
               PositionedDirectional(
                 end: 4.w,
                 child: Consumer<QuranReadingPreferences>(
-                  builder: (context, prefs, child) => IconButton(
-                    tooltip: prefs.isSimple
-                        ? 'العودة إلى الوضع التقليدي'
-                        : 'تبديل إلى الوضع البسيط',
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints:
-                        const BoxConstraints(minWidth: 36, minHeight: 36),
-                    icon: Icon(
-                      prefs.isSimple
-                          ? CupertinoIcons.doc_plaintext
-                          : CupertinoIcons.doc_richtext,
-                      color: prefs.isSimple ? AppPalette.mainColor : null,
-                    ),
-                    onPressed: prefs.toggleMode,
+                  builder: (context, prefs, child) => QuranModeSwitch(
+                    isSimple: prefs.isSimple,
+                    onToggle: prefs.toggleMode,
                   ),
                 ),
               ),
