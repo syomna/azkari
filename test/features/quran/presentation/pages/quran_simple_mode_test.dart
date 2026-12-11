@@ -3,7 +3,9 @@ import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/features/quran/presentation/pages/quran_details_page.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
+import 'package:azkar_app/features/quran/presentation/widgets/quran_simple_ayah_flow.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/quran_simple_page_view.dart';
+import 'package:azkar_app/features/quran/presentation/widgets/tafseer_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +83,9 @@ void main() {
     expect(find.byType(quran.QuranPageView), findsNothing);
     // Mushaf cartouche banner instead of a plain surah title.
     expect(find.byType(Image), findsOneWidget);
+    // All of the page's ayahs flow as ONE paragraph per segment instead
+    // of one justified Text block per ayah.
+    expect(find.byType(QuranSimpleAyahFlow), findsOneWidget);
     // Ayah numbers are QCF rosette glyphs rather than plain digits.
     expect(find.textContaining(RegExp(r'[\uE000-\uF8FF]')), findsWidgets);
     // Surah header (page 1 by default) and Al-Fatiha ayah texts at the
@@ -143,5 +148,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(_ayahWithFontSize(24), findsWidgets);
     expect(_ayahWithFontSize(26), findsNothing);
+  });
+
+  testWidgets('long-press in simple mode opens the tafseer of the pressed ayah',
+      (tester) async {
+    await _pumpReader(
+      tester,
+      initial: {QuranReadingPreferences.modeKey: 'simple'},
+    );
+
+    // The paragraph starts (RTL) at its top-right corner with Al-Fatiha's
+    // first ayah, so a press a little inside the first line must resolve
+    // to 1:1 -- the hit test maps the touch point back through a
+    // TextPainter laid out like the rendered text.
+    final Rect flow = tester.getRect(_ayahWithFontSize(22));
+    await tester.longPressAt(flow.topRight.translate(-24, 14));
+    // No pumpAndSettle: the sheet shows a spinner while fetching the
+    // tafseer and it never settles (same as the traditional-mode test).
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(TafseerSheet), findsOneWidget);
+    // A wrong mapping would print a different surah:ayah in the title.
+    expect(find.textContaining('تفسير الآية ١:١'), findsOneWidget);
   });
 }
