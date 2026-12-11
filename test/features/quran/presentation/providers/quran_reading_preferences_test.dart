@@ -17,40 +17,41 @@ void main() {
     return prefs;
   }
 
-  group('QuranReadingPreferences — الوضع (mode)', () {
-    test('الافتراضي هو الوضع التقليدي', () async {
+  group('QuranReadingPreferences — mode', () {
+    test('defaults to the traditional mode', () async {
       final prefs = await build();
       expect(prefs.mode, QuranReadingMode.traditional);
       expect(prefs.isSimple, isFalse);
     });
 
-    test('الافتراضي محفوظ عند عدم وجود قيمة مخزّنة', () async {
+    test('defaults to traditional when nothing is stored', () async {
       final prefs = await build(initial: {'some_other_key': 'x'});
       expect(prefs.mode, QuranReadingMode.traditional);
     });
 
-    test('قيمة مجهولة في التخزين تعامل كالتقليدي', () async {
+    test('unknown stored value is treated as traditional', () async {
       final prefs = await build(
         initial: {QuranReadingPreferences.modeKey: 'nonsense'},
       );
       expect(prefs.mode, QuranReadingMode.traditional);
     });
 
-    test('setMode يحفظ الوضع البسيط ويُعاد تحميله بعد الإنشاء من جديد',
+    test('setMode persists simple mode and it reloads after a new build',
         () async {
       final prefs = await build();
       await prefs.setMode(QuranReadingMode.simple);
       expect(prefs.mode, QuranReadingMode.simple);
       expect(prefs.isSimple, isTrue);
 
-      // استعادة من نفس التخزين (مستخدم جديد / إعادة تشغيل).
+      // Restored from the same storage (fresh install / app restart).
       final restored = await build(
         initial: {QuranReadingPreferences.modeKey: 'simple'},
       );
       expect(restored.mode, QuranReadingMode.simple);
     });
 
-    test('toggleMode يبدّل بين الوضعين فورًا ويخزّن النتيجة', () async {
+    test('toggleMode switches between the modes and stores the result',
+        () async {
       final prefs = await build();
 
       await prefs.toggleMode();
@@ -62,7 +63,7 @@ void main() {
       expect(stored.getString(QuranReadingPreferences.modeKey), 'traditional');
     });
 
-    test('setMode بالقيمة الحالية لا يُخطر المستمعين', () async {
+    test('setMode with the current value does not notify listeners', () async {
       final prefs = await build();
       var notifications = 0;
       prefs.addListener(() => notifications++);
@@ -72,35 +73,35 @@ void main() {
     });
   });
 
-  group('QuranReadingPreferences — حجم الخط (fontSize)', () {
-    test('الافتراضي 22', () async {
+  group('QuranReadingPreferences — fontSize', () {
+    test('defaults to 22', () async {
       final prefs = await build();
       expect(prefs.fontSize, QuranReadingPreferences.defaultFontSize);
       expect(prefs.fontSize, 22);
     });
 
-    test('القيمة المخزّنة تُعاد مع تطبيق الحدود', () async {
+    test('stored value is restored as-is within bounds', () async {
       final prefs = await build(
         initial: {QuranReadingPreferences.fontSizeKey: 30},
       );
       expect(prefs.fontSize, 30);
     });
 
-    test('قيمة أقل من الحد الأدنى تُقصّ إلى 14', () async {
+    test('value below the minimum clamps to 14', () async {
       final prefs = await build(
         initial: {QuranReadingPreferences.fontSizeKey: 1},
       );
       expect(prefs.fontSize, QuranReadingPreferences.minFontSize);
     });
 
-    test('قيمة أعلى من الحد الأقصى تُقصّ إلى 36', () async {
+    test('value above the maximum clamps to 36', () async {
       final prefs = await build(
         initial: {QuranReadingPreferences.fontSizeKey: 999},
       );
       expect(prefs.fontSize, QuranReadingPreferences.maxFontSize);
     });
 
-    test('increase/decrease يتحرّكان بخطوة 2 داخل النطاق', () async {
+    test('increase/decrease move by a step of 2 within the range', () async {
       final prefs = await build();
 
       await prefs.increaseFontSize();
@@ -113,7 +114,7 @@ void main() {
       expect(stored.getInt(QuranReadingPreferences.fontSizeKey), 20);
     });
 
-    test('الحدود تُحترم عند الضغط المتكرر على الزرّين', () async {
+    test('bounds are honored when pressing the buttons repeatedly', () async {
       final prefs = await build(
         initial: {QuranReadingPreferences.fontSizeKey: 36},
       );
@@ -121,13 +122,13 @@ void main() {
       await prefs.increaseFontSize();
       expect(prefs.fontSize, QuranReadingPreferences.maxFontSize);
 
-      // أقصى انتقال للأسفل ثم الضغط أكثر.
+      // Jump to the bottom first, then keep pressing.
       await prefs.setFontSize(14);
       await prefs.decreaseFontSize();
       expect(prefs.fontSize, QuranReadingPreferences.minFontSize);
     });
 
-    test('setFontSize يحفظ القيمة ويُعاد تحميلها', () async {
+    test('setFontSize persists the value and it reloads', () async {
       final prefs = await build();
       await prefs.setFontSize(28);
       expect(prefs.fontSize, 28);
@@ -139,14 +140,15 @@ void main() {
       expect(restored.fontSize, 28);
     });
 
-    test('setFontSize خارج النطاق يُقصّ قبل الحفظ', () async {
+    test('setFontSize outside the range clamps before saving', () async {
       final prefs = await build();
       await prefs.setFontSize(100);
       expect(prefs.fontSize, QuranReadingPreferences.maxFontSize);
       expect(stored.getInt(QuranReadingPreferences.fontSizeKey), 36);
     });
 
-    test('setFontSize بالقيمة الحالية لا يُخطر المستمعين', () async {
+    test('setFontSize with the current value does not notify listeners',
+        () async {
       final prefs = await build();
       var notifications = 0;
       prefs.addListener(() => notifications++);

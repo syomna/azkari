@@ -42,9 +42,10 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
   bool _isAudioVisible = false;
   late QuranProvider _provider;
 
-  // تفضيلات القراءة (وضع بسيط/تقليدي + حجم الخط). نسمعها يدوياً لالتقاط
-  // تبديل الوضع وحده: الـPageView يتبدّل كلياً عند التبديل فيُعاد بناء
-  // موضعه من initialPage (صفحة الفتح)، فنعيد القفز لصفحتنا الحالية.
+  // Reading preferences (simple/traditional mode + font size). Listened to
+  // manually so we only react to mode changes: the PageView is remounted
+  // on a swap and its position rebuilds from initialPage (the page the
+  // reader opened at), so we jump back to the current page.
   late QuranReadingPreferences _readingPrefs;
   QuranReadingMode _lastReadingMode = QuranReadingMode.traditional;
 
@@ -86,10 +87,11 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
     _maybeShowTafseerHint();
   }
 
-  // تبديل الوضع أثناء القراءة يُسقط الـPageView كلياً (نوع الودجت يتبدّل)
-  // فيُعاد بناء موضعه من `initialPage` أي من صفحة الفتح لا الحالية — نقفز
-  // لصفحتنا الحالية بعد اكتمال الإطار، ونتوقّف إن لم يكن هناك موضع مرفق
-  // (المصيدة §3 من خطة الوضع البسيط).
+  // Swapping the reading mode remounts the PageView (the widget type
+  // changes), so its position rebuilds from `initialPage` -- the page the
+  // reader opened at, not the current one. Jump back to the current page
+  // right after the frame, guarded so we never jump with no attached or
+  // not-yet-laid-out position (plan section 3).
   void _onReadingPrefsChanged() {
     if (_readingPrefs.mode == _lastReadingMode) return;
     _lastReadingMode = _readingPrefs.mode;
@@ -408,10 +410,10 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
   }
 
   Widget _buildBottomBar(ThemeData theme) {
-    // شريط سفلي: مؤشر الصفحة في الوسط، ومفتاح تبديل الوضع على الطرف،
-    // وأزرار حجم الخط في الوضع البسيط وحده (الوضع التقليدي يملأ السطر
-    // بحجمه الثابت فلا تغيّر الأزرار شيئاً فيه). التقليب يتم بالتمرير
-    // الأفقي والتسور من قائمة السور في الـ AppBar.
+    // Bottom bar: page pill centered, mode toggle on the end, and the font
+    // size buttons in simple mode only (traditional lines are fitted to
+    // their fixed line box, so the buttons have no visual effect there).
+    // Paging is by horizontal scroll; surahs come from the AppBar list.
     return Container(
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
@@ -483,7 +485,8 @@ class _QuranDetailPageState extends State<QuranDetailPage> {
     );
   }
 
-  /// زرّ حجم خطّ في الشريط السفلي (A−/A+)؛ يُعطَّل عند حدّي 14/36.
+  /// Font size button in the bottom bar (A-/A+); disabled at the 14/36
+  /// bounds.
   Widget _fontSizeButton({
     required String label,
     required String tooltip,

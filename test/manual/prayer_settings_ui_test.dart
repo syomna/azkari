@@ -718,7 +718,8 @@ void main() {
     final themeProvider = ThemeProvider(prefs: preferences);
     final tasbehProvider = TasbehProvider(sharedPreferences: preferences);
     final quranProvider = _FakeQuranProvider();
-    // SettingsPage تعرض dropdown وضع قراءة المصحف، فيلزمها المزوّد.
+    // SettingsPage now shows the mushaf reading-mode dropdown, so its
+    // provider is required here.
     final readingPrefs = QuranReadingPreferences(prefs: preferences);
     addTearDown(themeProvider.dispose);
     addTearDown(tasbehProvider.dispose);
@@ -778,7 +779,8 @@ void main() {
     final themeProvider = ThemeProvider(prefs: preferences);
     final tasbehProvider = TasbehProvider(sharedPreferences: preferences);
     final quranProvider = _FakeQuranProvider();
-    // SettingsPage تعرض dropdown وضع قراءة المصحف، فيلزمها المزوّد.
+    // SettingsPage now shows the mushaf reading-mode dropdown, so its
+    // provider is required here.
     final readingPrefs = QuranReadingPreferences(prefs: preferences);
     addTearDown(themeProvider.dispose);
     addTearDown(tasbehProvider.dispose);
@@ -857,7 +859,8 @@ void main() {
     final themeProvider = ThemeProvider(prefs: preferences);
     final tasbehProvider = TasbehProvider(sharedPreferences: preferences);
     final quranProvider = _FakeQuranProvider();
-    // SettingsPage تعرض dropdown وضع قراءة المصحف، فيلزمها المزوّد.
+    // SettingsPage now shows the mushaf reading-mode dropdown, so its
+    // provider is required here.
     final readingPrefs = QuranReadingPreferences(prefs: preferences);
     addTearDown(themeProvider.dispose);
     addTearDown(tasbehProvider.dispose);

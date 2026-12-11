@@ -4,12 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:qcf_quran_lite/qcf_quran_lite.dart' as quran;
 
-/// وضع القراءة البسيط للمصحف: 604 صفحة كما في المصحف المطبوع (D1) لكن
-/// بنصّ الآيات فقط — بلا زخرفة الصفوف ولا الصور الخلفية — مع هوامش أوسع
-/// وحجم خطّ مطلق يضبطه المستخدم من `QuranReadingPreferences` (D4).
+/// Basmallah header text: taken verbatim from the canonical `aya_text` of
+/// 1:1 with only the trailing end-of-verse marker (`١`) removed. Quran text
+/// is never edited by hand -- not a letter or a diacritic.
+final String _basmallahText =
+    quran.getVerse(1, 1).trim().replaceFirst(RegExp(r'\s+١$'), '');
+
+/// Simple reading mode of the mushaf: the same 604 printed pages (D1) but
+/// as plain ayah text -- no ornate line frames, no background art -- with
+/// wider margins and an absolute font size the user picks from
+/// [QuranReadingPreferences] (D4).
 ///
-/// لا يمسّ هذا العرض `getVerse()`/`aya_text` (D2): النصّ يقرأ من المصدر
-/// نفسه الذي يقرأ منه الوضع التقليدي.
+/// Nothing here changes `getVerse()`/`aya_text` (D2): the text comes from
+/// the same source the traditional mode reads.
 class QuranSimplePageView extends StatelessWidget {
   const QuranSimplePageView({
     super.key,
@@ -22,18 +29,20 @@ class QuranSimplePageView extends StatelessWidget {
     this.pageBackgroundColor,
   });
 
-  /// نفس الـPageController المستخدم في الوضع التقليدي — تبديل الوضع يُسقط
-  /// الـPageView ويعيد بناء موضعه، فنقفز لصفحة القراءة الحالية بعد الإطار
-  /// (انظر §3 من خطة الوضع البسيط).
+  /// The same PageController the traditional mode uses -- swapping modes
+  /// remounts the PageView and rebuilds its position from `initialPage`,
+  /// so the reader jumps back to the current page right after the frame
+  /// (see plan section 3 of the simple-mode plan).
   final PageController pageController;
 
-  /// حجم خطّ الآيات بـ`sp` المطلق قبل ضرب مقياس النظام العام فوقه.
+  /// Ayah font size in absolute sp, before the global system text scale
+  /// multiplies on top of it.
   final double fontSize;
 
-  /// يُبلَّغ برقم الصفحة (1..604) — نفس توقيع `QuranPageView`.
+  /// Reports the page number (1..604) -- same contract as `QuranPageView`.
   final ValueChanged<int>? onPageChanged;
 
-  /// ضغط مطوّل على آية: يفتح تفسيرها (نفس سلوك الوضع التقليدي).
+  /// Long-press on an ayah opens its tafseer (same as traditional mode).
   final void Function(int surah, int verse)? onLongPressAyah;
 
   final int? highlightedSurah;
@@ -65,8 +74,8 @@ class QuranSimplePageView extends StatelessWidget {
   }
 }
 
-/// صفحة واحدة في الوضع البسيط: آيات الصفحة كما هي في المصحف المطبوع،
-/// تُقرأ عمودياً عند تجاوزها ارتفاع الشاشة (بحجم خطّ كبير مثلاً).
+/// One page in simple mode: the page's ayahs as printed in the mushaf,
+/// scrolled vertically when they exceed the screen height (large font).
 class _SimpleQuranPage extends StatelessWidget {
   const _SimpleQuranPage({
     required this.pageNumber,
@@ -110,13 +119,13 @@ class _SimpleQuranPage extends StatelessWidget {
     return [
       if (start == 1) ...[
         _SurahHeader(surahNumber: surah, fontSize: fontSize),
-        // البسملة ليست آية في باقي السور، ولا تُكرَّر في الفاتحة (آيتها
-        // الأولى هي البسملة) ولا في التوبة (لا بسملة لها).
+        // The basmallah is not an ayah in the other surahs; Al-Fatiha's
+        // first ayah IS the basmallah and At-Tawbah has none at all.
         if (surah != 1 && surah != 9)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 6.h),
             child: Text(
-              'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+              _basmallahText,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: AppPalette.amiriFontFamily,
@@ -182,8 +191,8 @@ class _AyahText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // `getVerse` يعيد `aya_text` بما يحتوي رمز نهاية الآية؛ `trim` يزيل
-    // المسافة/السطر النهائي فقط ولا يغيّر النصّ (D2).
+    // `getVerse` returns `aya_text` including the end-of-verse symbol;
+    // `trim` only drops the trailing whitespace/newline (D2).
     final String text = quran.getVerse(surah, ayah).trim();
 
     return GestureDetector(
@@ -204,8 +213,8 @@ class _AyahText extends StatelessWidget {
             fontSize: fontSize,
             height: 1.9,
             color: theme.textTheme.bodyMedium?.color,
-            // نفس لون تظليل الوضع التقليدي ليبقى الآية المفتوح تفسيرها
-            // واضحة أثناء عرض الورقة.
+            // Same highlight color as traditional mode so the ayah whose
+            // tafseer sheet is open stays visible.
             backgroundColor: isHighlighted
                 ? AppPalette.mainColor.withValues(alpha: 0.4)
                 : null,

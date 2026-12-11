@@ -50,9 +50,10 @@ class FakeSurahAudio extends GetSurahAudioUseCase {
 
 class _MGetPage extends Mock implements GetSavedQuranPageNumberUsecase {}
 
-// `Mock.noSuchMethod` يعيد null، و`call` هنا تُعيد Future<void> — فينهار
-// `_onPageChanged` (حفظ الصفحة/السورة) بمجرد التنقّل في اختبار. نعيد
-// مستقبلاً مكتملاً بدل ذلك.
+// `Mock.noSuchMethod` returns null while `call` returns Future<void> --
+// any page/surah navigation in a test would crash `_onPageChanged` with
+// 'Null is not a subtype of Future<void>'. Return a completed future
+// instead.
 class _MSavePage extends Mock implements SaveQuranPageNumberUsecase {
   @override
   Future<void> call(int pageNumber) async {}

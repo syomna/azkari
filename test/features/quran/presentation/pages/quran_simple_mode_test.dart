@@ -31,8 +31,8 @@ Widget _harness(QuranProvider provider, QuranReadingPreferences readingPrefs) {
   );
 }
 
-/// يضخّ القراءة بوضع مخزَّن مسبق (افتراضياً التقليدي) ويعيد ضبط مزوّدات
-/// كل اختبار ليبدأ من صفحةٍ نظيفة.
+/// Pumps the reader with a stored mode (traditional by default) and resets
+/// the providers so every test starts from a clean page.
 Future<void> _pumpReader(
   WidgetTester tester, {
   Map<String, Object> initial = const {},
@@ -49,8 +49,9 @@ Future<void> _pumpReader(
 
 String _pillFor(int page) => '${AppHelpers.getArabicNumber(page)} / ٦٠٤';
 
-/// نصّ آية بحجم خطّ بعينه: نبحث في `style` الودجت نفسه لأن مقياس النظام
-/// يُطبَّق وقت الرسم ولا يغيّر القيمة المخزَّنة فيه.
+/// An ayah text at an exact font size: we look at the widget's own style
+/// because the system text scale is applied at paint time and never changes
+/// the value stored in it.
 Finder _ayahWithFontSize(double size) => find.byWidgetPredicate(
       (widget) =>
           widget is Text &&
@@ -72,12 +73,13 @@ void main() {
       initial: {QuranReadingPreferences.modeKey: 'simple'},
     );
 
-    // لا FittedBox = لا سطور المصحف المزخرفة في الوضع البسيط.
+    // No FittedBox = no ornate mushaf lines in simple mode.
     expect(find.byType(FittedBox), findsNothing);
-    // رأس السورة (الصفحة 1 افتراضياً) ونصوص آيات الفاتحة بحجمها الافتراضي.
+    // Surah header (page 1 by default) and Al-Fatiha ayah texts at the
+    // default size.
     expect(find.textContaining('الفاتحة'), findsWidgets);
     expect(_ayahWithFontSize(22), findsWidgets);
-    // أزرار حجم الخط تظهر في الوضع البسيط وحده.
+    // Font size buttons appear in simple mode only.
     expect(find.text('A+'), findsOneWidget);
     expect(find.text('A−'), findsOneWidget);
   });
@@ -86,7 +88,7 @@ void main() {
       (tester) async {
     await _pumpReader(tester);
 
-    // انتقال لصفحة 2 قفزةً مباشرة — نفس ما يفعله المستخدم بالتمرير.
+    // Jump straight to page 2 -- the same thing a swipe does.
     final PageView pageView = tester.widget<PageView>(find.byType(PageView));
     pageView.controller!.jumpToPage(1);
     await tester.pumpAndSettle();
@@ -96,12 +98,13 @@ void main() {
     await tester.tap(find.byTooltip('تبديل إلى الوضع البسيط'));
     await tester.pumpAndSettle();
 
-    // المصيدة §3: تبديل الوضع يُعيد بناء الـPageView من `initialPage`
-    // (صفحة الفتح 1) لولا القفز ما بعد الإطار — فنتحقق من الموضع الفعلي
-    // للـcontroller لا من شريط الصفحة وحده لأنه قد يبقى قديماً.
+    // Plan section 3 trap: a mode swap rebuilds the PageView from
+    // `initialPage` (page 1) unless we jump after the frame -- so assert
+    // the controller's actual position, not just the page pill, which can
+    // stay stale.
     expect(pageView.controller!.page, 1.0);
     expect(find.text(_pillFor(2)), findsOneWidget);
-    // والتبديل فعّال فعلاً: الوضع البسيط هو المعروض الآن.
+    // And the swap really took effect: simple mode is what's on screen now.
     expect(find.byType(FittedBox), findsNothing);
     expect(find.textContaining('البقرة'), findsWidgets);
   });
@@ -113,7 +116,7 @@ void main() {
       initial: {QuranReadingPreferences.modeKey: 'simple'},
     );
 
-    // الافتراضي 22 (D4).
+    // Default is 22 (D4).
     expect(_ayahWithFontSize(22), findsWidgets);
 
     await tester.tap(find.text('A+'));

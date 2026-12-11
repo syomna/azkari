@@ -1,24 +1,29 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// وضع القراءة في صفحة المصحف.
+/// Reading mode of the mushaf page.
 ///
-/// لا علاقة له ببيانات المصحف نفسها (السور والآيات والصفحات): هذا تفضيل
-/// **عرض** فقط، ولهذا هو provider مستقل عن [QuranProvider] (فصل الاهتمامات).
+/// Unrelated to the mushaf data itself (surahs, ayahs, pages): this is a
+/// pure *display* preference, which is why it lives in its own provider
+/// instead of [QuranProvider] (separation of concerns, D3).
 enum QuranReadingMode {
-  /// الوضع كما كان دائماً: صفوف مزخرفة وحجم خطّ المصحف الافتراضي.
+  /// How it always was: ornate mushaf frames and the default mushaf font
+  /// size.
   traditional,
 
-  /// وضع القراءة البسيط: بلا زخرفة، نصّ فقط بهوامش أوسع وحجم خطّ أكبر
-  /// قليلاً (يُحترم ما اختاره المستخدم في [QuranReadingPreferences.fontSize]).
+  /// Plain reading: no decoration, text only with wider margins and a
+  /// slightly larger font size (honors what the user picks in
+  /// [QuranReadingPreferences.fontSize]).
   simple,
 }
 
-/// تفضيلات قراءة المصحف: الوضع (تقليدي/بسيط) وحجم خطّ الآيات داخل القارئ.
+/// Mushaf reading preferences: mode (traditional/simple) and ayah font
+/// size inside the reader.
 ///
-/// مفاتيح التخزين مملوكة للprovider نفسه (بنمط [ThemeProvider]).
-/// مقياس النصّ العام للتطبيق (0.8–1.5 من إعدادات تسهيلات الوصول) **يضرب**
-/// فوق حجم هنا — المقياسان مستقلّان ويُحترمان معًا.
+/// Storage keys are owned by the provider itself ([ThemeProvider] pattern).
+/// The app-wide text scale (0.8-1.5 from accessibility settings)
+/// *multiplies* on top of the size here -- the two scales are independent
+/// and both are honored (D4).
 class QuranReadingPreferences extends ChangeNotifier {
   QuranReadingPreferences({required this.prefs}) {
     _mode = _readMode();
@@ -30,8 +35,8 @@ class QuranReadingPreferences extends ChangeNotifier {
   static const String modeKey = 'quran_reading_mode_key';
   static const String fontSizeKey = 'quran_font_size_key';
 
-  /// حدود حجم خطّ الآيات داخل القارئ، بـ`sp` مطلق (D4): الافتراضي 22،
-  /// الخطوة 2، والنطاق 14–36.
+  /// Bounds of the ayah font size inside the reader, in absolute `sp`
+  /// (D4): default 22, step 2, range 14-36.
   static const int minFontSize = 14;
   static const int maxFontSize = 36;
   static const int defaultFontSize = 22;
@@ -42,7 +47,8 @@ class QuranReadingPreferences extends ChangeNotifier {
 
   int _fontSize = defaultFontSize;
 
-  /// حجم خطّ الآيات بالـ`sp` المطلق قبل ضرب مقياس النظام العام فوقه.
+  /// Ayah font size in absolute `sp` before the global system text scale
+  /// multiplies on top of it.
   int get fontSize => _fontSize;
 
   bool get isSimple => _mode == QuranReadingMode.simple;
@@ -51,7 +57,8 @@ class QuranReadingPreferences extends ChangeNotifier {
     final stored = prefs.getString(modeKey);
     return switch (stored) {
       'simple' => QuranReadingMode.simple,
-      // قيمة مجهولة أو غائبة = التقليدي (الوضع الافتراضي للمستخدم الحالي).
+      // Unknown or missing value = traditional (the default mode of
+      // current users).
       _ => QuranReadingMode.traditional,
     };
   }
@@ -68,11 +75,12 @@ class QuranReadingPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// تبديل فوري بين الوضعين (يُستدعى من مفتاح شريط القارئ).
+  /// Instant swap between the two modes (wired to the reader bottom bar).
   Future<void> toggleMode() =>
       setMode(isSimple ? QuranReadingMode.traditional : QuranReadingMode.simple);
 
-  /// تعيين حجم الخطّ؛ القيمة تُقصّ على [minFontSize]..[maxFontSize].
+  /// Sets the font size; the value is clamped to
+  /// [minFontSize]..[maxFontSize].
   Future<void> setFontSize(int size) async {
     final clamped = size.clamp(minFontSize, maxFontSize);
     if (_fontSize == clamped) return;
@@ -81,9 +89,9 @@ class QuranReadingPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// زرّ A+ داخل القارئ.
+  /// The A+ button inside the reader.
   Future<void> increaseFontSize() => setFontSize(_fontSize + fontSizeStep);
 
-  /// زرّ A− داخل القارئ.
+  /// The A- button inside the reader.
   Future<void> decreaseFontSize() => setFontSize(_fontSize - fontSizeStep);
 }

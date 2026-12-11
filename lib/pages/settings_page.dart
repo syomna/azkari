@@ -129,9 +129,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 _divider(),
                 _buildFontSlider(theme, context),
                 _divider(),
-                // وضع قراءة المصحف: نفس نمط dropdown المظهر (D5) — يُبدَل
-                // فوراً في القارئ المفتوح لأن التفضيل provider مستقل تسمعه
-                // الصفحة.
+                // Mushaf reading mode: same pattern as the theme dropdown
+                // (D5) -- the open reader swaps instantly because the
+                // preference is its own provider that the page listens to.
                 Consumer<QuranReadingPreferences>(
                   builder: (context, prefs, _) => Padding(
                     padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 12.h),
