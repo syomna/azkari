@@ -3,11 +3,13 @@ import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/features/quran/presentation/pages/quran_details_page.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
+import 'package:azkar_app/features/quran/presentation/widgets/quran_simple_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:provider/provider.dart';
+import 'package:qcf_quran_lite/qcf_quran_lite.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/fake_just_audio_platform.dart';
@@ -66,15 +68,21 @@ void main() {
     JustAudioPlatform.instance = FakeJustAudioPlatform();
   });
 
-  testWidgets('simple mode renders plain ayah text without line decoration',
+  testWidgets('simple mode shows mushaf banner and rosettes with controls',
       (tester) async {
     await _pumpReader(
       tester,
       initial: {QuranReadingPreferences.modeKey: 'simple'},
     );
 
-    // No FittedBox = no ornate mushaf lines in simple mode.
-    expect(find.byType(FittedBox), findsNothing);
+    // The simple view is on screen, not the traditional line-based mushaf
+    // page (whose FittedBox lines cannot be resized).
+    expect(find.byType(QuranSimplePageView), findsOneWidget);
+    expect(find.byType(quran.QuranPageView), findsNothing);
+    // Mushaf cartouche banner instead of a plain surah title.
+    expect(find.byType(Image), findsOneWidget);
+    // Ayah numbers are QCF rosette glyphs rather than plain digits.
+    expect(find.textContaining(RegExp(r'[\uE000-\uF8FF]')), findsWidgets);
     // Surah header (page 1 by default) and Al-Fatiha ayah texts at the
     // default size.
     expect(find.textContaining('الفاتحة'), findsWidgets);
@@ -104,9 +112,12 @@ void main() {
     // stay stale.
     expect(pageView.controller!.page, 1.0);
     expect(find.text(_pillFor(2)), findsOneWidget);
-    // And the swap really took effect: simple mode is what's on screen now.
-    expect(find.byType(FittedBox), findsNothing);
+    // And the swap really took effect: the simple view with its controls
+    // and the QCF calligraphic basmallah are what's on screen now.
+    expect(find.byType(QuranSimplePageView), findsOneWidget);
+    expect(find.text('A+'), findsOneWidget);
     expect(find.textContaining('البقرة'), findsWidgets);
+    expect(find.textContaining('\uFAD8\uFAD7\uFAD6\uFAD9'), findsOneWidget);
   });
 
   testWidgets('A+ and A− adjust the ayah font size live in simple mode',
