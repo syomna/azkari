@@ -6,6 +6,7 @@ import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/confirm_dialog.dart';
 import 'package:azkar_app/features/azkar/presentation/providers/prayer_times_provider.dart';
+import 'package:azkar_app/features/azkar/presentation/widgets/prayer_calculation_settings.dart';
 import 'package:azkar_app/widgets/prayer_time_tile.dart';
 import 'package:azkar_app/widgets/time_adjustment_sheet.dart';
 import 'package:flutter/material.dart';
@@ -127,6 +128,18 @@ class PrayerTimesSettingsScreen extends StatelessWidget {
                           _buildAzkarSection(context, provider, notify),
                     ),
                     SizedBox(height: 20.h),
+                    PrayerCalculationSettings(
+                      onChanged: () async {
+                        final error = await context
+                            .read<NotificationProvider>()
+                            .applyNotificationStates();
+                        if (error != null && context.mounted) {
+                          AppHelpers.showToast(error,
+                              status: ToastStatus.error);
+                        }
+                      },
+                    ),
+                    SizedBox(height: 12.h),
                     _buildSectionHeader('مواقيت الصلاة'),
                     for (var i = 0; i < _prayers.length; i++) ...[
                       _buildPrayerTile(context, provider, i),
