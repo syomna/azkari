@@ -488,7 +488,7 @@ const List<AppCity> appCities = [
     region: 'ar',
     latitude: 33.5731,
     longitude: -7.5898,
-    method: CalculationMethod.muslimWorldLeague,
+    method: CalculationMethod.morocco,
     timezone: 'Africa/Casablanca',
   ),
   AppCity(
@@ -497,7 +497,7 @@ const List<AppCity> appCities = [
     region: 'ar',
     latitude: 34.0209,
     longitude: -6.8416,
-    method: CalculationMethod.muslimWorldLeague,
+    method: CalculationMethod.morocco,
     timezone: 'Africa/Casablanca',
   ),
   AppCity(
@@ -506,7 +506,7 @@ const List<AppCity> appCities = [
     region: 'ar',
     latitude: 34.0181,
     longitude: -5.0078,
-    method: CalculationMethod.muslimWorldLeague,
+    method: CalculationMethod.morocco,
     timezone: 'Africa/Casablanca',
   ),
   // السودان
@@ -829,7 +829,7 @@ const List<AppCity> appCities = [
     region: 'europe',
     latitude: 48.8566,
     longitude: 2.3522,
-    method: CalculationMethod.muslimWorldLeague,
+    method: CalculationMethod.france,
     timezone: 'Europe/Paris',
   ),
   AppCity(

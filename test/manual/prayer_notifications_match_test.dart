@@ -10,7 +10,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     as fln;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Verifies the core promise of prayer notifications: whatever source set the
@@ -469,8 +469,14 @@ void main() {
 
       final fajr = _zonedById(_notificationIds['prayer_fajr']!);
       final iso = (fajr.arguments as Map)['scheduledDateTimeISO8601'] as String;
-      // 02:00 Cairo == 23:00 UTC, so the fired instant must read 23:00 UTC.
-      expect(iso.substring(11, 16), '23:00');
+      // The 02:00 Cairo override must fire at 02:00 Cairo wall-clock.
+      // Assert in Cairo instead of a fixed UTC offset: Egypt is UTC+3 in
+      // summer but UTC+2 in winter, which is how the old "02:00 == 23:00
+      // UTC" expectation went stale.
+      final parsed = tz.TZDateTime.parse(tz.getLocation('Etc/UTC'), iso);
+      final inCairo = tz.TZDateTime.from(parsed, tz.getLocation('Africa/Cairo'));
+      expect(inCairo.hour, 2);
+      expect(inCairo.minute, 0);
     });
   });
 }

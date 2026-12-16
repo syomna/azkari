@@ -14,7 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 const _notifChannel = 'dexterous.com/flutter/local_notifications';
@@ -130,19 +130,19 @@ void main() {
       final asr = scheduled.singleWhere((c) =>
           c.method == 'zonedSchedule' && (c.arguments as Map)['id'] == 102);
       final args = asr.arguments as Map;
-      // Cairo is UTC+3 year-round (Egypt has no DST): 16:30 Cairo == 13:30 UTC.
+      // The scheduling channel must use the device timezone, and the fired
+      // instant must be 16:30 in Cairo. Assert the wall clock in Cairo
+      // rather than a fixed UTC offset: Egypt observes DST (UTC+3 in
+      // summer, UTC+2 in winter), so a hardcoded "16:30 == 13:30 UTC"
+      // breaks every winter — which is exactly how this test went stale.
       expect(args['timeZoneName'], 'Etc/UTC');
-      expect(args['scheduledDateTimeISO8601'], contains('13:30:00'));
 
-      final before = tz.TZDateTime.now(tz.local);
       final parsed = tz.TZDateTime.parse(tz.getLocation('Etc/UTC'),
           args['scheduledDateTimeISO8601'] as String);
-      final inDevice = tz.TZDateTime.from(parsed, tz.local);
-      final diff = inDevice.isBefore(before)
-          ? inDevice.add(const Duration(days: 1))
-          : inDevice;
-      expect(diff.hour, 13);
-      expect(diff.minute, 30);
+      final inCairo =
+          tz.TZDateTime.from(parsed, tz.getLocation('Africa/Cairo'));
+      expect(inCairo.hour, 16);
+      expect(inCairo.minute, 30);
     });
 
     test('override also wins for pre-adhan reminders', () async {
@@ -161,9 +161,13 @@ void main() {
       final args = asr.arguments as Map;
       final parsed = tz.TZDateTime.parse(tz.getLocation('Etc/UTC'),
           args['scheduledDateTimeISO8601'] as String);
-      // 16:30 Cairo minus 10 min == 13:20 UTC.
-      expect(parsed.hour, 13);
-      expect(parsed.minute, 20);
+      // The pre-adhan reminder fires 10 minutes before the overridden 16:30.
+      // Checked in Cairo wall-clock time so DST (UTC+2 winter / UTC+3
+      // summer) cannot skew the expectation.
+      final inCairo =
+          tz.TZDateTime.from(parsed, tz.getLocation('Africa/Cairo'));
+      expect(inCairo.hour, 16);
+      expect(inCairo.minute, 20);
     });
 
     test('concurrent reschedules do not drop notifications', () async {

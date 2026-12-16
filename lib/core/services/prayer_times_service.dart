@@ -1,10 +1,12 @@
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:azkar_app/core/constants/app_constants.dart';
+import 'package:azkar_app/core/services/calculation_method_resolver.dart';
+import 'package:azkar_app/core/services/polar_times_resolver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 class PrayerTimeService {
@@ -12,6 +14,12 @@ class PrayerTimeService {
       PrayerTimeService._internal();
   factory PrayerTimeService() => _prayerTimeService;
   PrayerTimeService._internal();
+
+  /// Version of the calculation logic behind the stored times.
+  /// [calculateAndStore] stamps it; bump whenever the method mapping, madhab,
+  /// tz data or polar handling changes so older stored values are treated as
+  /// stale and recomputed instead of surviving until the next calendar day.
+  static const int calcVersion = 2;
 
   static const _timePrefix = PrefsKeys.prayerTimePrefix;
   static const _overridePrefix = PrefsKeys.prayerOverridePrefix;
@@ -63,22 +71,35 @@ class PrayerTimeService {
     }
   }
 
+  /// [madhab] selects the Asr shadow rule: [Madhab.shafi] (default, the
+  /// historical behavior) or [Madhab.hanafi] (later Asr).
   PrayerTimes getTimes(double lat, double lng,
-      {CalculationMethod? method, String? timezone, tz.TZDateTime? date}) {
+      {CalculationMethod? method,
+      String? timezone,
+      tz.TZDateTime? date,
+      Madhab? madhab}) {
     final coordinates = Coordinates(lat, lng);
-    final params = _paramsForMethod(method ?? methodForCoordinates(lat, lng));
-    params.madhab = Madhab.shafi;
+    final params = paramsForMethod(method ?? methodForCoordinates(lat, lng));
+    params.madhab = madhab ?? Madhab.shafi;
+    // Above ~48° the twilight angle is often never reached (white nights);
+    // adhan recommends the seventh-of-the-night rule there instead of the
+    // default middle-of-the-night clamp.
+    params.highLatitudeRule = HighLatitudeRule.recommended(coordinates);
     // The calculation day must be "today" in the target display timezone so
     // prayer times (especially dawn/dusk) resolve to the correct calendar day.
     // adhan_dart returns UTC DateTimes; consumers convert via [_displayLocation].
     final location = _displayLocation(timezone);
     final today = date ?? tz.TZDateTime.now(location);
-    return PrayerTimes(
+    final times = PrayerTimes(
       coordinates: coordinates,
       date: today,
       calculationParameters: params,
       precision: false,
     );
+    // Polar day/night makes adhan_dart return instants weeks off the
+    // requested day; [resolvePolarTimes] borrows a usable nearby day.
+    resolvePolarTimes(times, location, today);
+    return times;
   }
 
   /// The [tz.Location] prayer times are displayed in; exposed for callers that
@@ -89,10 +110,30 @@ class PrayerTimeService {
   /// Used to precompute the widget's rolling multi-day data without relying on
   /// today's stored values.
   Map<String, DateTime> dailyTimes(double lat, double lng, tz.TZDateTime date,
-      {CalculationMethod? method, String? timezone}) {
-    final times =
-        getTimes(lat, lng, method: method, timezone: timezone, date: date);
+      {CalculationMethod? method, String? timezone, Madhab? madhab}) {
+    final times = getTimes(lat, lng,
+        method: method, timezone: timezone, date: date, madhab: madhab);
     return _prayerTimesToMap(times, timezone);
+  }
+
+  /// The madhab stored in [prefs] (default Shafi), ready to hand to
+  /// [getTimes]/[dailyTimes] so every consumer agrees on the Asr rule.
+  static Madhab madhabFromPrefs(SharedPreferences prefs) =>
+      prefs.getString(PrefsKeys.prayerMadhab) == 'hanafi'
+          ? Madhab.hanafi
+          : Madhab.shafi;
+
+  /// The automatic-location calculation method stored in [prefs], or `null`
+  /// when the user left it on «حسب الموقع» — callers then pass `null` through
+  /// so [methodForCoordinates] decides. A fixed city's own method is not read
+  /// here; it wins at the call site.
+  static CalculationMethod? methodFromPrefs(SharedPreferences prefs) {
+    final raw = prefs.getString(PrefsKeys.prayerMethod);
+    if (raw == null) return null;
+    for (final m in CalculationMethod.values) {
+      if (m.name == raw) return m;
+    }
+    return null;
   }
 
   static bool _tzInitialized = false;
@@ -132,105 +173,23 @@ class PrayerTimeService {
     return tz.local;
   }
 
-  /// Maps a [CalculationMethod] onto its pre-populated parameters. adhan_dart
-  /// exposes one static factory per method (there is no `.getParameters()`).
-  CalculationParameters _paramsForMethod(CalculationMethod method) {
-    switch (method) {
-      case CalculationMethod.algerian:
-        return CalculationMethodParameters.algerian();
-      case CalculationMethod.dubai:
-        return CalculationMethodParameters.dubai();
-      case CalculationMethod.egyptian:
-        return CalculationMethodParameters.egyptian();
-      case CalculationMethod.france:
-        return CalculationMethodParameters.france();
-      case CalculationMethod.gulfRegion:
-        return CalculationMethodParameters.gulfRegion();
-      case CalculationMethod.indonesian:
-        return CalculationMethodParameters.indonesian();
-      case CalculationMethod.jafari:
-        return CalculationMethodParameters.jafari();
-      case CalculationMethod.jordan:
-        return CalculationMethodParameters.jordan();
-      case CalculationMethod.karachi:
-        return CalculationMethodParameters.karachi();
-      case CalculationMethod.kuwait:
-        return CalculationMethodParameters.kuwait();
-      case CalculationMethod.moonsightingCommittee:
-        return CalculationMethodParameters.moonsightingCommittee();
-      case CalculationMethod.morocco:
-        return CalculationMethodParameters.morocco();
-      case CalculationMethod.muslimWorldLeague:
-        return CalculationMethodParameters.muslimWorldLeague();
-      case CalculationMethod.northAmerica:
-        return CalculationMethodParameters.northAmerica();
-      case CalculationMethod.other:
-        return CalculationMethodParameters.other();
-      case CalculationMethod.portugal:
-        return CalculationMethodParameters.portugal();
-      case CalculationMethod.qatar:
-        return CalculationMethodParameters.qatar();
-      case CalculationMethod.russia:
-        return CalculationMethodParameters.russia();
-      case CalculationMethod.singapore:
-        return CalculationMethodParameters.singapore();
-      case CalculationMethod.tehran:
-        return CalculationMethodParameters.tehran();
-      case CalculationMethod.tunisia:
-        return CalculationMethodParameters.tunisia();
-      case CalculationMethod.turkiye:
-        return CalculationMethodParameters.turkiye();
-      case CalculationMethod.ummAlQura:
-        return CalculationMethodParameters.ummAlQura();
-    }
-  }
-
-  /// Picks a sensible [CalculationMethod] for a GPS/automatic location based on
-  /// broad lat/lng ranges. Explicit cities carry their own method, so this is
-  /// only used when the user relies on automatic location.
-  CalculationMethod methodForCoordinates(double lat, double lng) {
-    // Egypt & immediate surroundings
-    if (lat >= 22 && lat <= 31.5 && lng >= 25 && lng <= 36) {
-      return CalculationMethod.egyptian;
-    }
-    // Turkey
-    if (lat >= 35.5 && lat <= 42.5 && lng >= 26 && lng <= 45) {
-      return CalculationMethod.turkiye;
-    }
-    // Iran
-    if (lat >= 25 && lat <= 40 && lng >= 44 && lng <= 63) {
-      return CalculationMethod.tehran;
-    }
-    // Arabian peninsula & Gulf
-    if (lat >= 12 && lat <= 32 && lng >= 34 && lng <= 60) {
-      if (lng >= 47 && lng <= 49.7) return CalculationMethod.kuwait;
-      if (lng >= 50.5 && lng <= 51.7) return CalculationMethod.qatar;
-      return CalculationMethod.ummAlQura;
-    }
-    // Pakistan / India / Bangladesh / Afghanistan
-    if (lat >= 5 && lat <= 38 && lng >= 61 && lng <= 96) {
-      return CalculationMethod.karachi;
-    }
-    // South-East Asia
-    if (lat >= -12 && lat <= 8 && lng >= 95 && lng <= 145) {
-      return CalculationMethod.singapore;
-    }
-    // Americas (negative longitudes)
-    if (lng < -25) return CalculationMethod.northAmerica;
-    return CalculationMethod.muslimWorldLeague;
-  }
-
   /// Calculate from package and persist calculated times to prefs.
   /// Call once on app start or when location changes.
   Future<void> calculateAndStore(
       double lat, double lng, SharedPreferences prefs,
       {CalculationMethod? method, String? timezone}) async {
-    final times = getTimes(lat, lng, method: method, timezone: timezone);
+    final times = getTimes(lat, lng,
+        method: method,
+        timezone: timezone,
+        madhab: madhabFromPrefs(prefs));
     final map = _prayerTimesToMap(times, timezone);
     for (final key in prayerKeys) {
       final dt = map[key]!;
       prefs.setString('$_timePrefix$key', '${dt.hour}:${dt.minute}');
     }
+    // Provenance: these times came from the current calculation logic; a
+    // later [calcVersion] bump marks them stale and forces a recompute.
+    await prefs.setInt(PrefsKeys.prayerCalcVersion, calcVersion);
   }
 
   /// Converts adhan_dart's UTC results into the display timezone's wall clock,

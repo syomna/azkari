@@ -52,24 +52,17 @@ class PrayerTimesProvider extends ChangeNotifier {
   /// Switches the app to a fixed city's coordinates and recalculates today's
   /// prayer times (and the home-screen widget) right away.
   Future<void> setCity(AppCity city) async {
+    // Overrides are wall-clock times tied to the previous location; keeping
+    // them would silently show the old city's times in the new one.
+    clearAllOverrides();
     await sharedPreferences.setString(PrefsKeys.cityName, city.name);
     await sharedPreferences.setString(PrefsKeys.cityTimezone, city.timezone);
     await sharedPreferences.setDouble(PrefsKeys.latitude, city.latitude);
     await sharedPreferences.setDouble(PrefsKeys.longitude, city.longitude);
 
-    await prayerTimeService.calculateAndStore(
-        city.latitude, city.longitude, sharedPreferences,
-        method: city.method, timezone: city.timezone);
-    await sharedPreferences.setString(
-      PrefsKeys.prayerTimeDate,
-      _todayString(city.timezone),
-    );
-
-    _prayerTimes = prayerTimeService.getTimes(city.latitude, city.longitude,
-        method: city.method, timezone: city.timezone);
-    notifyListeners();
-    PrayerTimesWidgetService.updateWidget(
-        prayerTimes: _prayerTimes, prefs: sharedPreferences);
+    // The city's own method wins over any automatic-location choice.
+    await _commit(city.latitude, city.longitude, city.timezone,
+        method: city.method);
   }
 
   /// Switches back to automatic (GPS) location: clears the fixed [cityName]
@@ -81,33 +74,41 @@ class PrayerTimesProvider extends ChangeNotifier {
     final position = await prayerTimeService.getCurrentLocation();
     if (position == null) return false;
 
+    // Same as setCity: an override belongs to the previous location.
+    clearAllOverrides();
     await sharedPreferences.remove(PrefsKeys.cityName);
     await _storeDeviceTimezone();
     await sharedPreferences.setDouble(PrefsKeys.latitude, position.latitude);
     await sharedPreferences.setDouble(PrefsKeys.longitude, position.longitude);
 
     final deviceTz = sharedPreferences.getString(PrefsKeys.cityTimezone);
-    await prayerTimeService.calculateAndStore(
-        position.latitude, position.longitude, sharedPreferences,
-        timezone: deviceTz);
-    await sharedPreferences.setString(
-      PrefsKeys.prayerTimeDate,
-      _todayString(deviceTz),
-    );
-
-    _prayerTimes = prayerTimeService
-        .getTimes(position.latitude, position.longitude, timezone: deviceTz);
-    notifyListeners();
-    PrayerTimesWidgetService.updateWidget(
-        prayerTimes: _prayerTimes, prefs: sharedPreferences);
+    await _commit(position.latitude, position.longitude, deviceTz,
+        method: PrayerTimeService.methodFromPrefs(sharedPreferences));
     return true;
   }
 
+  /// Persists today's calculated times for [lat]/[lng] in [timezone] and
+  /// swaps the in-memory results, stored day and home widget over to them.
+  /// Shared by [setCity], [useCurrentLocation] and [_refresh].
+  Future<void> _commit(double lat, double lng, String? timezone,
+      {CalculationMethod? method}) async {
+    await prayerTimeService.calculateAndStore(lat, lng, sharedPreferences,
+        method: method, timezone: timezone);
+    await sharedPreferences.setString(
+        PrefsKeys.prayerTimeDate, _todayString(timezone));
+    _prayerTimes = prayerTimeService.getTimes(lat, lng,
+        method: method,
+        timezone: timezone,
+        madhab: PrayerTimeService.madhabFromPrefs(sharedPreferences));
+    notifyListeners();
+    PrayerTimesWidgetService.updateWidget(
+        prayerTimes: _prayerTimes, prefs: sharedPreferences);
+  }
+
   /// Persists the device IANA timezone for automatic (GPS) prayer times so
-  /// every consumer (this provider, the app home screen and notification
-  /// scheduling) uses the same display timezone. Without this the first
-  /// cold-start calculation can fall back to the still-UTC `tz.local` and
-  /// store shifted times until a re-run happens to win the race.
+  /// every consumer (provider, home screen, notifications) shares one display
+  /// timezone. Without this the first cold-start calculation can fall back to
+  /// the still-UTC `tz.local` and store shifted times.
   Future<void> _storeDeviceTimezone() async {
     final tzName = await prayerTimeService.getDeviceTimezone();
     if (tzName != null) {
@@ -117,19 +118,13 @@ class PrayerTimesProvider extends ChangeNotifier {
     }
   }
 
-  /// Re-pins the stored display timezone to the device's current one while the
-  /// user relies on automatic (GPS) location, returning whether it changed.
-  ///
-  /// The coordinates come from the device, so the times have to be shown in the
-  /// device's timezone. That value was only ever written when the location was
-  /// first resolved, so a timezone change (travelling, DST, or the system
-  /// timezone being changed while the app kept its old coordinates) left the
-  /// stored zone describing a different place than the coordinates — shifting
-  /// every prayer by the whole offset between the two, for as long as the
-  /// mismatched pair stayed stored.
-  ///
-  /// A change has to force a recompute: the day-stale check would otherwise
-  /// keep today's already-stored (wrong) times until tomorrow.
+  /// Re-pins the stored display timezone to the device's current one while
+  /// the user relies on automatic (GPS) location, returning whether it
+  /// changed. The zone is written only when the location is first resolved,
+  /// so a change (travelling, DST, system timezone change) would otherwise
+  /// leave it describing a different place than the coordinates — shifting
+  /// every prayer by the whole offset. A change must force a recompute: the
+  /// day-stale check would keep today's wrong times until tomorrow.
   Future<bool> _syncDeviceTimezone() async {
     final stored = sharedPreferences.getString(PrefsKeys.cityTimezone);
     final device = await prayerTimeService.getDeviceTimezone();
@@ -157,22 +152,7 @@ class PrayerTimesProvider extends ChangeNotifier {
     }
 
     if (lat != null && lng != null) {
-      final city = _cityFromPrefs();
-      var timezone = city?.timezone;
-      var timezoneChanged = false;
-      if (city == null) {
-        // Automatic location: the coordinates are the device's, so the times
-        // must be expressed in the device's timezone.
-        timezoneChanged = await _syncDeviceTimezone();
-        timezone = sharedPreferences.getString(PrefsKeys.cityTimezone);
-        if (timezone == null) {
-          // GPS mode without a stored timezone (e.g. a store written by an
-          // older build): resolve it before computing.
-          await _storeDeviceTimezone();
-          timezone = sharedPreferences.getString(PrefsKeys.cityTimezone);
-        }
-      }
-      await _refresh(lat, lng, city, timezone, forceRecompute: timezoneChanged);
+      await _refresh(lat, lng, _cityFromPrefs());
     }
   }
 
@@ -183,23 +163,12 @@ class PrayerTimesProvider extends ChangeNotifier {
   /// callers can decide — e.g. to reschedule notifications — whether anything
   /// actually changed. Never triggers a location fetch; it only works with the
   /// already-persisted coordinates so it is safe to call periodically.
-  Future<bool> refreshIfStale() async {
+  Future<bool> refreshIfStale({bool forceRecompute = false}) async {
     final lat = sharedPreferences.getDouble(PrefsKeys.latitude);
     final lng = sharedPreferences.getDouble(PrefsKeys.longitude);
     if (lat == null || lng == null) return false;
-
-    final city = _cityFromPrefs();
-    var timezone = city?.timezone;
-    var timezoneChanged = false;
-    if (city == null) {
-      timezoneChanged = await _syncDeviceTimezone();
-      timezone = sharedPreferences.getString(PrefsKeys.cityTimezone);
-      if (timezone == null) {
-        await _storeDeviceTimezone();
-        timezone = sharedPreferences.getString(PrefsKeys.cityTimezone);
-      }
-    }
-    return _refresh(lat, lng, city, timezone, forceRecompute: timezoneChanged);
+    return _refresh(lat, lng, _cityFromPrefs(),
+        forceRecompute: forceRecompute);
   }
 
   /// Recover the fixed city's calculation method + timezone so that
@@ -215,35 +184,85 @@ class PrayerTimesProvider extends ChangeNotifier {
     return null;
   }
 
-  Future<bool> _refresh(double lat, double lng, AppCity? city, String? timezone,
+  Future<bool> _refresh(double lat, double lng, AppCity? city,
       {bool forceRecompute = false}) async {
+    var timezone = city?.timezone;
+    var timezoneChanged = false;
+    if (city == null) {
+      // Automatic location: the coordinates are the device's, so the times
+      // must be expressed in the device's timezone. Re-pin it when it drifted
+      // (travel, DST, system timezone change) and force a recompute then —
+      // the day-stale check alone would keep today's wrong times until midnight.
+      timezoneChanged = await _syncDeviceTimezone();
+      timezone = sharedPreferences.getString(PrefsKeys.cityTimezone);
+      if (timezone == null) {
+        // GPS mode without a stored timezone (e.g. a store written by an
+        // older build): resolve it before computing.
+        await _storeDeviceTimezone();
+        timezone = sharedPreferences.getString(PrefsKeys.cityTimezone);
+      }
+    }
     final storedDate = sharedPreferences.getString(PrefsKeys.prayerTimeDate);
     final today = _todayString(timezone);
     final wasUnset = _prayerTimes == null;
+    // A calc-version bump marks times stored by older logic stale, so the
+    // correction lands on the first launch after update, not at midnight.
+    final storedVersion = sharedPreferences.getInt(PrefsKeys.prayerCalcVersion);
+    final versionStale = storedVersion != PrayerTimeService.calcVersion;
     // `forceRecompute` is how the caller says the inputs themselves changed
-    // (e.g. the display timezone) rather than only the calendar day.
-    final changed = forceRecompute || wasUnset || storedDate != today;
+    // (display timezone, madhab, calculation method) rather than only the
+    // calendar day.
+    final changed = forceRecompute ||
+        timezoneChanged ||
+        wasUnset ||
+        storedDate != today ||
+        versionStale;
 
     // Same date and we already hold this session's times: nothing to recompute.
     // The 60s day-change timer calls this constantly, and the calculation is
     // pure (no I/O), but skipping it keeps hot-path work out of the timer.
     if (!changed && _prayerTimes != null) return false;
 
-    if (changed) {
-      await prayerTimeService.calculateAndStore(lat, lng, sharedPreferences,
-          method: city?.method, timezone: timezone);
-      await sharedPreferences.setString(PrefsKeys.prayerTimeDate, today);
-    }
-
-    _prayerTimes = prayerTimeService.getTimes(lat, lng,
-        method: city?.method, timezone: timezone);
-
-    if (changed || wasUnset) {
-      notifyListeners();
-      PrayerTimesWidgetService.updateWidget(
-          prayerTimes: _prayerTimes, prefs: sharedPreferences);
-    }
+    // A fixed city's own method wins; otherwise the user's
+    // automatic-location choice applies (null → coordinate resolver).
+    await _commit(lat, lng, timezone,
+        method: city?.method ??
+            PrayerTimeService.methodFromPrefs(sharedPreferences));
     return changed;
+  }
+
+  // --- Calculation settings ---
+
+  /// Asr madhab in effect (Shafi unless the user picked Hanafi).
+  Madhab get madhab => PrayerTimeService.madhabFromPrefs(sharedPreferences);
+
+  /// Method the displayed times are computed with: the fixed city's own when
+  /// one is picked, otherwise the automatic-location choice (`null` =
+  /// «حسب الموقع», the coordinate resolver decides).
+  CalculationMethod? get effectiveMethod {
+    final city = _cityFromPrefs();
+    return city?.method ??
+        PrayerTimeService.methodFromPrefs(sharedPreferences);
+  }
+
+  /// Persists the Asr madhab and recomputes today's times right away so the
+  /// change lands now instead of at the next calendar-day rollover.
+  Future<void> setMadhab(Madhab madhab) async {
+    await sharedPreferences.setString(PrefsKeys.prayerMadhab,
+        madhab == Madhab.hanafi ? 'hanafi' : 'shafi');
+    await refreshIfStale(forceRecompute: true);
+  }
+
+  /// Persists the automatic-location calculation method (`null` restores
+  /// «حسب الموقع») and recomputes right away. Ignored while a fixed city is
+  /// selected — the city's own method wins there.
+  Future<void> setCalculationMethod(CalculationMethod? method) async {
+    if (method == null) {
+      await sharedPreferences.remove(PrefsKeys.prayerMethod);
+    } else {
+      await sharedPreferences.setString(PrefsKeys.prayerMethod, method.name);
+    }
+    await refreshIfStale(forceRecompute: true);
   }
 
   // --- Overrides ---

@@ -130,7 +130,11 @@ class PrayerTimesWidgetService {
     if (la == null || ln == null) return {};
 
     final city = _cityFromPrefs(prefs);
-    final m = method ?? city?.method;
+    // A fixed city's own method wins; otherwise the user's automatic-location
+    // choice applies (null → the coordinate resolver picks one).
+    final m = method ??
+        city?.method ??
+        PrayerTimeService.methodFromPrefs(prefs);
     final tzName =
         timezone ?? city?.timezone ?? prefs.getString(PrefsKeys.cityTimezone);
 
@@ -141,8 +145,10 @@ class PrayerTimesWidgetService {
     final map = <String, Map<String, String>>{};
     for (var offset = 0; offset < widgetDays; offset++) {
       final date = tz.TZDateTime(loc, base.year, base.month, base.day + offset);
-      final daily =
-          service.dailyTimes(la, ln, date, method: m, timezone: tzName);
+      final daily = service.dailyTimes(la, ln, date,
+          method: m,
+          timezone: tzName,
+          madhab: PrayerTimeService.madhabFromPrefs(prefs));
 
       final entry = <String, String>{};
       for (final key in _prayerKeys) {

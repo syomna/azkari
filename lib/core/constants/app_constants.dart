@@ -38,6 +38,16 @@ class PrefsKeys {
   static const String cityName = 'city_name';
   static const String cityTimezone = 'city_timezone';
   static const String prayerTimeDate = 'prayer_time_date';
+  static const String prayerCalcVersion = 'prayer_calc_version';
+
+  /// 'hanafi' selects the Hanafi Asr shadow rule; anything else (or absent)
+  /// keeps the historical Shafi default.
+  static const String prayerMadhab = 'prayer_madhab';
+
+  /// Calculation method chosen for automatic (GPS) location, stored as the
+  /// [CalculationMethod] enum's name (e.g. 'ummAlQura'). Absent means the
+  /// user left it on «حسب الموقع» and the coordinate resolver picks one.
+  static const String prayerMethod = 'prayer_method';
 
   /// Prefix for stored (calculated) prayer times, e.g. "prayer_time_fajr".
   static const String prayerTimePrefix = 'prayer_time_';
