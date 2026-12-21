@@ -9,7 +9,6 @@ val keystoreProperties =
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -20,16 +19,12 @@ android {
     ndkVersion = "28.2.13676358"
 
     compileOptions {
-        isCoreLibraryDesugaringEnabled = true 
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
-    val appVersionCode = (System.getenv()["BUILD_NUMBER"] ?: "1")?.toInt()
+    val appVersionCode = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
 
     defaultConfig {
         applicationId = "com.yomna.azkar_app"
@@ -41,8 +36,8 @@ android {
 
     signingConfigs {
         create("release") {
-            if (System.getenv()["CI"].toBoolean()) { // CI=true is exported by Codemagic
-                storeFile = file(System.getenv()["CM_KEYSTORE_PATH"])
+            if (System.getenv("CI").toBoolean()) { // CI=true is exported by Codemagic
+                storeFile = System.getenv("CM_KEYSTORE_PATH")?.let { file(it) }
                 storePassword = System.getenv()["CM_KEYSTORE_PASSWORD"]
                 keyAlias = System.getenv()["CM_KEY_ALIAS"]
                 keyPassword = System.getenv()["CM_KEY_PASSWORD"]
@@ -59,6 +54,12 @@ android {
             isMinifyEnabled = true
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
