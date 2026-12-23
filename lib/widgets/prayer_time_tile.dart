@@ -2,7 +2,7 @@ import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/core/utils/screen_util_config.dart';
 import 'package:azkar_app/widgets/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PrayerTimeTile extends StatelessWidget {

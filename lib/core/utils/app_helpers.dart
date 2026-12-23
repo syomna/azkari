@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:clipboard/clipboard.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 

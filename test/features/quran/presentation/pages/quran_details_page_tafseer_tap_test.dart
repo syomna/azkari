@@ -3,7 +3,7 @@ import 'package:azkar_app/features/quran/presentation/pages/quran_details_page.d
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_reading_preferences.dart';
 import 'package:azkar_app/features/quran/presentation/widgets/tafseer_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';

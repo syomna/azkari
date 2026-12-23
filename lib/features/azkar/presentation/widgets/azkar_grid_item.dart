@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/features/azkar/presentation/widgets/azkar_category_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// بطاقة موضوع داخل شبكة بعمودين: الأيقونة في الأعلى والعنوان تحتها والنجمة

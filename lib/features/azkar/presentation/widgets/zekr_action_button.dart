@@ -1,5 +1,5 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ZekrActionButton extends StatelessWidget {

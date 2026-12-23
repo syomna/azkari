@@ -5,7 +5,7 @@ import 'package:azkar_app/features/surah/domain/entities/surah_entity.dart';
 import 'package:azkar_app/features/surah/presentation/providers/surah_provider.dart';
 import 'package:azkar_app/features/surah/presentation/widgets/surah_item.dart';
 import 'package:azkar_app/widgets/search_bar_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 

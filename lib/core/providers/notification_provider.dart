@@ -5,7 +5,7 @@ import 'package:azkar_app/core/constants/app_constants.dart';
 import 'package:azkar_app/core/services/notifications_service.dart';
 import 'package:azkar_app/core/services/prayer_times_service.dart';
 import 'package:azkar_app/core/utils/app_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationProvider extends ChangeNotifier {

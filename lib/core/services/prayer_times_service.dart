@@ -2,7 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:azkar_app/core/constants/app_constants.dart';
 import 'package:azkar_app/core/services/calculation_method_resolver.dart';
 import 'package:azkar_app/core/services/polar_times_resolver.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';

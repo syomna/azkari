@@ -1,6 +1,6 @@
 import 'package:azkar_app/features/azkar/domain/dua_categories.dart';
 import 'package:azkar_app/features/azkar/presentation/widgets/azkar_category_browser.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// صفحة مكتبة الأذكار: غلاف يمرّر النوع [AzkarLibrary.azkar] إلى
 /// [AzkarCategoryBrowser]، والمنطق كله هناك لتتقاسمه مع صفحة الأدعية.

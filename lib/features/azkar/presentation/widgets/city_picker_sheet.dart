@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:azkar_app/core/constants/app_cities.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// The result of the city picker: either the user chose Automatic (GPS) or a

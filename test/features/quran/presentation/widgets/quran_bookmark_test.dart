@@ -3,8 +3,8 @@ import 'package:azkar_app/features/quran/domain/usecases/get_quran_bookmark_page
 import 'package:azkar_app/features/quran/domain/usecases/get_quran_bookmark_surah_usecase.dart';
 import 'package:azkar_app/features/quran/domain/usecases/save_quran_bookmark_usecase.dart';
 import 'package:azkar_app/features/quran/presentation/providers/quran_provider.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:provider/provider.dart';

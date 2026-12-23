@@ -33,6 +33,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  # Flutter 3.50 deprecated package:flutter/material.dart and
+  # package:flutter/cupertino.dart in favor of these official packages.
+  material_ui: ^1.1.0
+  cupertino_ui: ^1.0.1
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8

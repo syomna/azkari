@@ -31,9 +31,10 @@ import 'package:azkar_app/features/widget_guide/presentation/widget_guide_page.d
 import 'package:azkar_app/features/widget_guide/widgets/fullscreen_screenshot.dart';
 import 'package:azkar_app/features/widget_guide/widgets/screenshot_container.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

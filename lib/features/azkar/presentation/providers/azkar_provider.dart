@@ -8,7 +8,7 @@ import 'package:azkar_app/features/azkar/domain/usecases/get_azkar_usecase.dart'
 import 'package:azkar_app/features/azkar/domain/usecases/get_custom_azkar_usecase.dart';
 import 'package:azkar_app/features/azkar/domain/usecases/save_custom_azkar_usecase.dart';
 import 'package:azkar_app/features/azkar/domain/usecases/update_custom_azkar_usecase.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AzkarProvider extends ChangeNotifier {
   final GetAzkarUseCase getAzkarUseCase;

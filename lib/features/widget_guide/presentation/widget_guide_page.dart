@@ -2,7 +2,7 @@ import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/features/widget_guide/widgets/circle_icon_button.dart';
 import 'package:azkar_app/features/widget_guide/widgets/guide_page_indicator.dart';
 import 'package:azkar_app/features/widget_guide/widgets/widget_guide_step_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

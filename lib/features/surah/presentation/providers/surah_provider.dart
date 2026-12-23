@@ -1,7 +1,7 @@
 import 'package:azkar_app/core/enums/app_loading_status.dart';
 import 'package:azkar_app/features/surah/domain/entities/surah_entity.dart';
 import 'package:azkar_app/features/surah/domain/usecases/get_surah_usecase.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SurahProvider extends ChangeNotifier {
   final GetSurahUseCase getSurahUseCase;

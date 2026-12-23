@@ -13,8 +13,8 @@ import 'package:azkar_app/features/azkar/presentation/widgets/azkar_grid_item.da
 import 'package:azkar_app/features/surah/presentation/pages/surah_list_page.dart';
 import 'package:azkar_app/features/surah/presentation/providers/surah_provider.dart';
 import 'package:azkar_app/widgets/search_bar_widget.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 

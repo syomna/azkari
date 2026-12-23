@@ -1,7 +1,7 @@
 import 'package:azkar_app/core/constants/app_constants.dart';
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/features/azkar/domain/dua_categories.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
 /// أيقونة الموضوع ولونها، مشتقّان من اسم الموضوع حتى يبدو كل موضوع بلون

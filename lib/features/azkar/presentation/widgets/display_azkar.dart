@@ -3,7 +3,7 @@ import 'package:azkar_app/core/utils/app_helpers.dart';
 import 'package:azkar_app/features/azkar/domain/entities/zekr_entity.dart';
 import 'package:azkar_app/features/azkar/presentation/widgets/zekr_action_button.dart';
 import 'package:azkar_app/features/azkar/presentation/widgets/zekr_counter_pill.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class DisplayAzkar extends StatefulWidget {

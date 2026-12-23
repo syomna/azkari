@@ -1,7 +1,7 @@
 import 'package:azkar_app/core/theme/app_palette.dart';
 import 'package:azkar_app/features/widget_guide/models/widget_guide_step.dart';
 import 'package:azkar_app/features/widget_guide/widgets/screenshot_container.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WidgetGuideStepView extends StatelessWidget {
   const WidgetGuideStepView({

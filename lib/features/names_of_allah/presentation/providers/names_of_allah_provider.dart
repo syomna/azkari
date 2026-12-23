@@ -1,7 +1,7 @@
 import 'package:azkar_app/core/enums/app_loading_status.dart';
 import 'package:azkar_app/features/names_of_allah/domain/entities/names_of_allah_entity.dart';
 import 'package:azkar_app/features/names_of_allah/domain/usecases/get_names_of_allah_usecase.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NamesOfAllahProvider extends ChangeNotifier {
   final GetNamesOfAllahUseCase getNamesOfAllahUseCase;

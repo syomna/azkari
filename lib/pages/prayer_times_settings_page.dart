@@ -9,7 +9,7 @@ import 'package:azkar_app/features/azkar/presentation/providers/prayer_times_pro
 import 'package:azkar_app/features/azkar/presentation/widgets/prayer_calculation_settings.dart';
 import 'package:azkar_app/widgets/prayer_time_tile.dart';
 import 'package:azkar_app/widgets/time_adjustment_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 

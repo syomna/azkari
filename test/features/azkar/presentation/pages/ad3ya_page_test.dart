@@ -19,7 +19,7 @@ import 'package:azkar_app/features/surah/domain/usecases/get_surah_usecase.dart'
 import 'package:azkar_app/features/surah/presentation/providers/surah_provider.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
